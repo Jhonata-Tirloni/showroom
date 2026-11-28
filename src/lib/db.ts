@@ -6,12 +6,14 @@ import { Migrator, type Migration } from "kysely/migration";
 import type { BancoDados } from "@/types/banco";
 import { lerConfig, type ConfigApp } from "./config";
 import { migracao001 } from "./migracoes/001_inicial";
+import { migracao002 } from "./migracoes/002_arquivos";
 
 export type Db = Kysely<BancoDados>;
 
 /** Lista ordenada de migrações. Nomes com prefixo numérico garantem a ordem. */
 const MIGRACOES: Record<string, Migration> = {
   "001_inicial": migracao001,
+  "002_arquivos": migracao002,
 };
 
 export function criarDb(config: Pick<ConfigApp, "dados">): Db {

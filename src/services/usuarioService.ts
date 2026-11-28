@@ -4,6 +4,7 @@ import { ErroConflito, ErroNaoAutorizado, ErroNaoEncontrado, ErroProibido, ErroV
 import { compararComHashFicticio, gerarHashSenha, verificarSenha } from "@/lib/senha";
 import { criarAuditoriaRepository } from "@/repositories/auditoriaRepository";
 import { criarUsuarioRepository } from "@/repositories/usuarioRepository";
+import type { UsuarioResumo } from "@/types/arquivo";
 import type { Papel, Usuario } from "@/types/usuario";
 import {
   esquemaCriarUsuario,
@@ -84,6 +85,12 @@ export function criarUsuarioService(db: Db) {
     async listarUsuarios(ator: Usuario): Promise<Usuario[]> {
       exigirAdmin(ator);
       return usuarios.listar();
+    },
+
+    /** Pessoas com quem o usuário pode compartilhar um arquivo privado (dados mínimos). */
+    async listarParaCompartilhar(ator: Usuario): Promise<UsuarioResumo[]> {
+      if (!ator.ativo) throw new ErroProibido();
+      return usuarios.listarAtivosExceto(ator.id);
     },
 
     async criarUsuario(ator: Usuario, entrada: DadosCriarUsuario): Promise<Usuario> {

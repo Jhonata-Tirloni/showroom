@@ -1,5 +1,6 @@
 import type { Selectable } from "kysely";
 import type { Db } from "@/lib/db";
+import type { UsuarioResumo } from "@/types/arquivo";
 import type { TabelaUsuarios } from "@/types/banco";
 import type { Papel, Usuario } from "@/types/usuario";
 
@@ -58,6 +59,10 @@ export function criarUsuarioRepository(db: Db) {
     async listar(): Promise<Usuario[]> {
       const linhas = await db.selectFrom("usuarios").selectAll().orderBy("criado_em").orderBy("email").execute();
       return linhas.map(paraUsuario);
+    },
+
+    async listarAtivosExceto(id: string): Promise<UsuarioResumo[]> {
+      return db.selectFrom("usuarios").select(["id", "nome", "email"]).where("ativo", "=", 1).where("id", "!=", id).orderBy("nome").execute();
     },
 
     async inserir(u: NovoUsuario): Promise<Usuario> {

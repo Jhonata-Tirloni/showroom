@@ -143,6 +143,16 @@ describe("usuarioService", () => {
     });
   });
 
+  describe("compartilhamento", () => {
+    it("lista usuários ativos (exceto o próprio) com dados mínimos para qualquer usuário", async () => {
+      const admin = await instalarAdmin();
+      const joao = await criarComum(admin);
+      const maria = await criarComum(admin, "maria@empresa.com");
+      await servico.definirAtivo(admin, maria.id, false);
+      expect(await servico.listarParaCompartilhar(joao)).toEqual([{ id: admin.id, nome: "Admin", email: "admin@empresa.com" }]);
+    });
+  });
+
   describe("sessão", () => {
     it("obterUsuarioAtivo retorna o usuário ativo e null para inativo ou inexistente", async () => {
       const admin = await instalarAdmin();

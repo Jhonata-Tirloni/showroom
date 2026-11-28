@@ -25,6 +25,9 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
                 <Link href="/admin/usuarios" className="text-tinta-suave transition-colors hover:text-tinta">
                   Usuários
                 </Link>
+                <Link href="/admin/configuracoes" className="text-tinta-suave transition-colors hover:text-tinta">
+                  Configurações
+                </Link>
               </>
             )}
           </nav>

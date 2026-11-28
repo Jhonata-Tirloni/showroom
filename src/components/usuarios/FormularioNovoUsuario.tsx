@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { ESTADO_INICIAL } from "@/actions/estado";
+import { useEffect, useRef } from "react";
 import { criarUsuarioAction } from "@/actions/usuarios";
+import { useFormularioAcao } from "@/components/ui/useFormularioAcao";
 import { Alerta, Botao, Campo, Selecao } from "@/components/ui";
 
 export function FormularioNovoUsuario() {
-  const [estado, acao, pendente] = useActionState(criarUsuarioAction, ESTADO_INICIAL);
+  const { estado, pendente, acao, aoEnviar } = useFormularioAcao(criarUsuarioAction);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -14,7 +14,7 @@ export function FormularioNovoUsuario() {
   }, [estado]);
 
   return (
-    <form ref={formRef} action={acao} className="flex flex-col gap-5">
+    <form ref={formRef} action={acao} onSubmit={aoEnviar} className="flex flex-col gap-5">
       {estado.erro && <Alerta tipo="erro">{estado.erro}</Alerta>}
       {estado.sucesso && <Alerta tipo="sucesso">{estado.sucesso}</Alerta>}
       <Campo rotulo="Nome" name="nome" required />

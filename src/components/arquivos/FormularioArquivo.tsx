@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState, type ChangeEvent } from "react";
-import { ESTADO_INICIAL, type EstadoAcao } from "@/actions/estado";
+import { useState, type ChangeEvent } from "react";
+import type { EstadoAcao } from "@/actions/estado";
+import { useFormularioAcao } from "@/components/ui/useFormularioAcao";
 import { Alerta, Botao, Campo, Rotulo } from "@/components/ui";
 import { TAGS, type DetalheArquivo, type UsuarioResumo, type Visibilidade } from "@/types/arquivo";
 import { SeletorUsuarios } from "./SeletorUsuarios";
@@ -17,7 +18,7 @@ interface FormularioArquivoProps {
 }
 
 export function FormularioArquivo({ acao, usuarios, inicial }: FormularioArquivoProps) {
-  const [estado, enviar, pendente] = useActionState(acao, ESTADO_INICIAL);
+  const { estado, pendente, acao: enviar, aoEnviar } = useFormularioAcao(acao);
   const [visibilidade, setVisibilidade] = useState<Visibilidade>(inicial?.visibilidade ?? "publico");
   const [titulo, setTitulo] = useState(inicial?.titulo ?? "");
   const [nomeArquivo, setNomeArquivo] = useState<string>();
@@ -41,7 +42,7 @@ export function FormularioArquivo({ acao, usuarios, inicial }: FormularioArquivo
   const erro = erroLocal ?? estado.erro;
 
   return (
-    <form action={enviar} className="flex flex-col gap-10">
+    <form action={enviar} onSubmit={aoEnviar} className="flex flex-col gap-10">
       {erro && <Alerta tipo="erro">{erro}</Alerta>}
 
       {novo && (

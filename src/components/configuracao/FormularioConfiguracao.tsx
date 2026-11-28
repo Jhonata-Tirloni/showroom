@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { aplicarConfiguracaoAction, testarConfiguracaoAction } from "@/actions/configuracao";
-import { ESTADO_INICIAL } from "@/actions/estado";
 import { Alerta, Botao, Campo, Rotulo } from "@/components/ui";
+import { useFormularioAcao } from "@/components/ui/useFormularioAcao";
 import type { ResumoConfiguracao } from "@/services/configuracaoService";
 
 type ProvedorDados = ResumoConfiguracao["dados"]["provedor"];
@@ -47,20 +47,22 @@ function Bloco({ indice, titulo, children }: { indice: string; titulo: string; c
 export function FormularioConfiguracao({ resumo }: { resumo: ResumoConfiguracao }) {
   const [dados, setDados] = useState<ProvedorDados>(resumo.dados.provedor);
   const [arquivos, setArquivos] = useState<ProvedorArquivos>(resumo.arquivos.provedor);
-  const [teste, testar, testando] = useActionState(testarConfiguracaoAction, ESTADO_INICIAL);
-  const [aplicacao, aplicar, aplicando] = useActionState(aplicarConfiguracaoAction, ESTADO_INICIAL);
-  const ocupado = testando || aplicando;
+  const teste = useFormularioAcao(testarConfiguracaoAction);
+  const aplicacao = useFormularioAcao(aplicarConfiguracaoAction);
+  const ocupado = teste.pendente || aplicacao.pendente;
+
+  /** Um formulário, duas ações: escolhe pelo botão clicado; aplicar pede confirmação. */
+  function aoEnviar(e: FormEvent<HTMLFormElement>): void {
+    const botao = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (botao?.value !== "aplicar") return teste.aoEnviar(e);
+    if (!window.confirm("Aplicar a nova configuração? Se o destino estiver vazio, todos os dados serão copiados para ele.")) return e.preventDefault();
+    aplicacao.aoEnviar(e);
+  }
 
   const manterAtual = (provedor: string, atual: string): string => (provedor === atual ? "Em branco = manter a URL atual" : "");
 
   return (
-    <form
-      className="flex flex-col gap-10"
-      onSubmit={(e) => {
-        const botao = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-        if (botao?.value === "aplicar" && !window.confirm("Aplicar a nova configuração? Se o destino estiver vazio, todos os dados serão copiados para ele.")) e.preventDefault();
-      }}
-    >
+    <form className="flex flex-col gap-10" onSubmit={aoEnviar}>
       <Bloco indice="A" titulo="Dados">
         <div className="grid gap-3 sm:grid-cols-2">
           <Opcao name="dadosProvedor" valor="sqlite" marcado={dados === "sqlite"} aoMarcar={() => setDados("sqlite")} titulo="SQLite (local)" ajuda="Um arquivo .sqlite no servidor. Padrão." />
@@ -100,17 +102,17 @@ export function FormularioConfiguracao({ resumo }: { resumo: ResumoConfiguracao 
 
       <div className="flex flex-col gap-4 border-t-2 border-tinta pt-6">
         <div aria-live="polite" className="flex flex-col gap-2">
-          {teste.erro && <Alerta tipo="erro">{teste.erro}</Alerta>}
-          {teste.sucesso && <Alerta tipo="sucesso">{teste.sucesso}</Alerta>}
-          {aplicacao.erro && <Alerta tipo="erro">{aplicacao.erro}</Alerta>}
-          {aplicacao.sucesso && <Alerta tipo="sucesso">{aplicacao.sucesso}</Alerta>}
+          {teste.estado.erro && <Alerta tipo="erro">{teste.estado.erro}</Alerta>}
+          {teste.estado.sucesso && <Alerta tipo="sucesso">{teste.estado.sucesso}</Alerta>}
+          {aplicacao.estado.erro && <Alerta tipo="erro">{aplicacao.estado.erro}</Alerta>}
+          {aplicacao.estado.sucesso && <Alerta tipo="sucesso">{aplicacao.estado.sucesso}</Alerta>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Botao type="submit" variante="secundario" formAction={testar} value="testar" disabled={ocupado}>
-            {testando ? "Testando…" : "Testar conexão"}
+          <Botao type="submit" variante="secundario" formAction={teste.acao} value="testar" disabled={ocupado}>
+            {teste.pendente ? "Testando…" : "Testar conexão"}
           </Botao>
-          <Botao type="submit" formAction={aplicar} value="aplicar" disabled={ocupado}>
-            {aplicando ? "Aplicando…" : "Salvar e aplicar"}
+          <Botao type="submit" formAction={aplicacao.acao} value="aplicar" disabled={ocupado}>
+            {aplicacao.pendente ? "Aplicando…" : "Salvar e aplicar"}
           </Botao>
         </div>
         <Rotulo>Os dados de origem nunca são apagados — a troca pode ser revertida.</Rotulo>

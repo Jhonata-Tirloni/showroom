@@ -31,7 +31,8 @@ const esquemaConfig = z.object({
 
 export type ConfigApp = z.output<typeof esquemaConfig>;
 
-export const CAMINHO_CONFIG_PADRAO = path.join(process.cwd(), "data", "config.json");
+/** Caminho do arquivo de configuração (SHOWROOM_CONFIG permite outro local, ex.: testes E2E). */
+export const CAMINHO_CONFIG_PADRAO = process.env.SHOWROOM_CONFIG || path.join(process.cwd(), "data", "config.json");
 
 export const CONFIG_PADRAO: ConfigApp = {
   dados: { provedor: "sqlite", caminho: "data/showroom.sqlite" },

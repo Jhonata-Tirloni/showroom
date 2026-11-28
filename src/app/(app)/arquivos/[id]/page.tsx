@@ -40,7 +40,8 @@ export default async function PaginaArquivo({ params, searchParams }: PaginaArqu
   const arquivo = await carregar(id);
   const pedida = Number((await searchParams).versao);
   const versaoExibida = arquivo.versoes.some((v) => v.numero === pedida) ? pedida : arquivo.versaoAtual;
-  const src = `/api/arquivos/${id}/conteudo${versaoExibida === arquivo.versaoAtual ? "" : `?versao=${versaoExibida}`}`;
+  // A versão sempre vai na URL: ao publicar/restaurar, a URL muda e o iframe recarrega o conteúdo novo.
+  const src = `/api/arquivos/${id}/conteudo?versao=${versaoExibida}`;
 
   return (
     <div className="flex flex-col gap-8">

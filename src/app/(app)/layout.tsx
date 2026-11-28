@@ -9,11 +9,12 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-linha bg-papel/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:px-8 sm:py-0">
           <Link href="/" className="text-lg font-semibold tracking-tight">
             Showroom<span className="text-sinal">.</span>
           </Link>
-          <nav aria-label="Navegação principal" className="flex gap-6 text-sm">
+          {/* No celular a navegação vira uma segunda linha com rolagem própria. */}
+          <nav aria-label="Navegação principal" className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-6 overflow-x-auto whitespace-nowrap px-4 pb-1 text-sm sm:order-none sm:mx-0 sm:w-auto sm:overflow-visible sm:px-0 sm:pb-0">
             <Link href="/" className="text-tinta-suave transition-colors hover:text-tinta">
               Galeria
             </Link>

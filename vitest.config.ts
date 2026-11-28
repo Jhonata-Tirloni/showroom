@@ -8,7 +8,7 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", include: ["tests/**/*.test.ts"], exclude: ["tests/integracao/**"] },
+        test: { name: "unit", include: ["tests/**/*.test.ts"], exclude: ["tests/integracao/**", "e2e/**"] },
       },
       {
         // PostgreSQL e MongoDB reais (embedded-postgres + mongodb-memory-server).

@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:unit": "vitest run --project unit",
-    "test:integracao": "vitest run --project integracao"
+    "test:integracao": "vitest run --project integracao",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -29,6 +30,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.11",
@@ -47,5 +49,8 @@
   "allowScripts": {
     "better-sqlite3@13.2.0": true,
     "@embedded-postgres/darwin-arm64@17.12.0-beta.19": true
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }

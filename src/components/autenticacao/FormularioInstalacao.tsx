@@ -1,14 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
 import { instalarAction } from "@/actions/autenticacao";
-import { ESTADO_INICIAL } from "@/actions/estado";
+import { useFormularioAcao } from "@/components/ui/useFormularioAcao";
 import { Alerta, Botao, Campo } from "@/components/ui";
 
 export function FormularioInstalacao() {
-  const [estado, acao, pendente] = useActionState(instalarAction, ESTADO_INICIAL);
+  const { estado, pendente, acao, aoEnviar } = useFormularioAcao(instalarAction);
   return (
-    <form action={acao} className="flex flex-col gap-6">
+    <form action={acao} onSubmit={aoEnviar} className="flex flex-col gap-6">
       {estado.erro && <Alerta tipo="erro">{estado.erro}</Alerta>}
       <Campo rotulo="Nome" name="nome" autoComplete="name" required />
       <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" required />

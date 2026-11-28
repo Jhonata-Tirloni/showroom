@@ -26,7 +26,7 @@ export default async function PaginaConfiguracoes() {
           ["Dados", NOMES[resumo.dados.provedor], resumo.dados.descricao],
           ["Arquivos", NOMES[resumo.arquivos.provedor], resumo.arquivos.provedor === "mongodb" ? resumo.arquivos.descricao : "Tabela de conteúdos do banco acima"],
         ].map(([rotulo, nome, descricao]) => (
-          <div key={rotulo} className="bg-superficie p-5">
+          <div key={rotulo} className="min-w-0 bg-superficie p-5">
             <Rotulo>{rotulo} · em uso</Rotulo>
             <p className="mt-2 text-2xl font-semibold tracking-tight">{nome}</p>
             <p className="mt-1 truncate font-mono text-xs text-tinta-suave" title={descricao}>

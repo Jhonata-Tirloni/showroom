@@ -14,13 +14,13 @@
 ## Task report
 | Task | RED | GREEN | Guarantee |
 |---|---|---|---|
-| SQLite storage (`src/storage/sqliteArmazenamento.ts`) | `npm test` → module not found (commit `e72915f`) | 4/4 | save/read/remove binary, unique keys |
+| SQLite storage (`src/storage/sqliteArmazenamento.ts`) | `npm test` → module not found (commit `99f5719`) | 4/4 | save/read/remove binary, unique keys |
 | Sandboxed response (`src/lib/respostaHtml.ts`) | same | 3/3 | CSP `sandbox allow-scripts` **without** `allow-same-origin`, `frame-ancestors 'self'`, nosniff, no-store |
 | File validation (`src/validations/arquivo.ts`) | same | 5/5 | .html/.htm only, non-empty, ≤10 MB, rejects binary |
 | `arquivoService` | same | 36/36 | upload, access matrix, listing/filters/counts, versioning + 4-version retention (rows **and** blobs), identical-version rejection, restore, edit, owner transfer, soft delete, admin restore/purge |
 | `usuarioService.listarParaCompartilhar` | runtime RED: not a function | 1/1 | active users only, excludes self, minimal fields |
 
-GREEN commit: `769b30b`. `npm test` → 11 files, 97 tests passed.
+GREEN commit: `e3eb954`. `npm test` → 11 files, 97 tests passed.
 
 ## Refactor / hardening (tests kept green)
 - Single composition root `src/lib/servicos.ts`; every page and action now gets services from it (Phase 5 will select Postgres/Mongo there).

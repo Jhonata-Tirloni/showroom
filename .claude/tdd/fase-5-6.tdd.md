@@ -13,7 +13,7 @@
 ## Task report
 | Task | RED | GREEN | Guarantee |
 |---|---|---|---|
-| Config providers (`lib/config.ts`) | `d849d7f`: 12 assertion failures | 18/18 | postgres/mongodb schemas, legacy config default, URL validation, env overrides, password masking |
+| Config providers (`lib/config.ts`) | `50503a6`: 12 assertion failures | 18/18 | postgres/mongodb schemas, legacy config default, URL validation, env overrides, password masking |
 | Storage contract (`tests/storage/contrato.ts`) | module not found | SQLite 5/5, PostgreSQL bytea 5/5, MongoDB GridFS 5/5 | same behaviour on all three backends |
 | `lib/conexao.ts` + `configuracaoService` | module not found | unit 14/14 (SQLite); integration 10/10 (real PG 17 + MongoDB) | resolve form (blank URL keeps current), masked summary, test without migrating, copy-if-empty with ids preserved, content re-homed, config saved only after success, failure leaves config untouched, secrets never in error messages |
 | Login rate limit (`lib/limitador.ts`, `services/loginService.ts`) | `npm run test:unit` → module not found | 10/10 | blocks after N failures, per e-mail+IP, normalized e-mail, success resets, bounded memory |

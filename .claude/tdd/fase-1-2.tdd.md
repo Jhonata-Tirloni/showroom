@@ -13,14 +13,14 @@
 ## Task report
 | Task | RED | GREEN | Guarantee |
 |---|---|---|---|
-| Config (`src/lib/config.ts`) | `npm test` → module not found (commit `c3256c9`) | 7/7 pass | default SQLite, round-trip save, invalid/malformed file → `ErroValidacao`, env override |
+| Config (`src/lib/config.ts`) | `npm test` → module not found (commit `ec0e47c`) | 7/7 pass | default SQLite, round-trip save, invalid/malformed file → `ErroValidacao`, env override |
 | DB + migrations (`src/lib/db.ts`) | same | 4/4 pass | tables created, idempotent migrate, FK on, unique e-mail at DB level |
 | Errors (`src/lib/erros.ts`) | same | 8/8 pass | typed codes, PT-BR defaults, internals never leaked |
 | Password + session (`senha.ts`, `sessao.ts`) | same | 10/10 pass | bcrypt hash, JWT HS256 8h, tamper/expiry/wrong-secret → null, secret required in prod |
 | Validations (`validations/usuario.ts`) | same | 4/4 pass | e-mail normalization, PT-BR messages, min 8 password |
 | `usuarioService` | same | 19/19 pass | journeys 1–3 incl. last-admin and self-deactivation guards, audit log |
 
-GREEN commit: `dbe15c1` — `npm test` → 7 files, 52 tests passed.
+GREEN commit: `a0e25a8` — `npm test` → 7 files, 52 tests passed.
 
 ## Refactor (tests kept green)
 - bcrypt cost 4 under `NODE_ENV=test` (suite 10.5s → 0.5s); production stays 12.

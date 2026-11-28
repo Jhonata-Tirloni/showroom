@@ -2,13 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { encerrarSessao, iniciarSessao } from "@/lib/auth";
-import { obterDb } from "@/lib/db";
-import { criarUsuarioService } from "@/services/usuarioService";
+import { obterServicos } from "@/lib/servicos";
 import { executar, texto, type EstadoAcao } from "./estado";
 
 export async function instalarAction(_anterior: EstadoAcao, form: FormData): Promise<EstadoAcao> {
   const estado = await executar(async () => {
-    const admin = await criarUsuarioService(await obterDb()).instalar({
+    const admin = await (await obterServicos()).usuarios.instalar({
       nome: texto(form, "nome"),
       email: texto(form, "email"),
       senha: texto(form, "senha"),
@@ -21,7 +20,7 @@ export async function instalarAction(_anterior: EstadoAcao, form: FormData): Pro
 
 export async function entrarAction(_anterior: EstadoAcao, form: FormData): Promise<EstadoAcao> {
   const estado = await executar(async () => {
-    const usuario = await criarUsuarioService(await obterDb()).autenticar({
+    const usuario = await (await obterServicos()).usuarios.autenticar({
       email: texto(form, "email"),
       senha: texto(form, "senha"),
     });

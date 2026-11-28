@@ -18,9 +18,14 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
               Galeria
             </Link>
             {usuario.papel === "admin" && (
-              <Link href="/admin/usuarios" className="text-tinta-suave transition-colors hover:text-tinta">
-                Usuários
-              </Link>
+              <>
+                <Link href="/admin/arquivos" className="text-tinta-suave transition-colors hover:text-tinta">
+                  Todos os arquivos
+                </Link>
+                <Link href="/admin/usuarios" className="text-tinta-suave transition-colors hover:text-tinta">
+                  Usuários
+                </Link>
+              </>
             )}
           </nav>
           <div className="ml-auto flex items-center gap-4">

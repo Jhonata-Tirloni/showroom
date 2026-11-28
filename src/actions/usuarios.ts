@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { exigirAdmin } from "@/lib/auth";
-import { obterDb } from "@/lib/db";
-import { criarUsuarioService, type UsuarioService } from "@/services/usuarioService";
+import { obterServicos } from "@/lib/servicos";
+import type { UsuarioService } from "@/services/usuarioService";
 import type { Papel, Usuario } from "@/types/usuario";
 import { executar, texto, type EstadoAcao } from "./estado";
 
@@ -12,7 +12,7 @@ const CAMINHO = "/admin/usuarios";
 /** Garante admin logado, executa a operação e atualiza a listagem. */
 async function comServico<T>(fn: (servico: UsuarioService, ator: Usuario) => Promise<T>): Promise<T> {
   const ator = await exigirAdmin();
-  const resultado = await fn(criarUsuarioService(await obterDb()), ator);
+  const resultado = await fn((await obterServicos()).usuarios, ator);
   revalidatePath(CAMINHO);
   return resultado;
 }

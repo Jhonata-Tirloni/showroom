@@ -2,14 +2,13 @@ import { Rotulo } from "@/components/ui";
 import { FormularioNovoUsuario } from "@/components/usuarios/FormularioNovoUsuario";
 import { TabelaUsuarios } from "@/components/usuarios/TabelaUsuarios";
 import { exigirAdmin } from "@/lib/auth";
-import { obterDb } from "@/lib/db";
-import { criarUsuarioService } from "@/services/usuarioService";
+import { obterServicos } from "@/lib/servicos";
 
 export const metadata = { title: "Usuários — Showroom" };
 
 export default async function PaginaUsuarios() {
   const ator = await exigirAdmin();
-  const usuarios = await criarUsuarioService(await obterDb()).listarUsuarios(ator);
+  const usuarios = await (await obterServicos()).usuarios.listarUsuarios(ator);
   const ativos = usuarios.filter((u) => u.ativo).length;
 
   return (

@@ -274,4 +274,24 @@ describe("arquivoService", () => {
       expect(lista[0]?.excluidoEm).toBeNull();
     });
   });
+
+  describe("consistência entre banco e armazenamento", () => {
+    const blobs = async () => (await db.selectFrom("conteudos").select("chave").execute()).length;
+
+    it("se a transação do envio falhar, o conteúdo gravado é removido", async () => {
+      // Dono inexistente viola a chave estrangeira dentro da transação.
+      const fantasma = { ...ana, id: "usuario-inexistente" };
+      await expect(enviar(fantasma)).rejects.toThrow();
+      expect(await blobs()).toBe(0);
+      expect(await db.selectFrom("arquivos").select("id").execute()).toEqual([]);
+    });
+
+    it("se a transação da nova versão falhar, o conteúdo gravado é removido e a versão atual não muda", async () => {
+      const a = await enviar(ana);
+      const adminFantasma = { ...admin, id: "admin-inexistente" };
+      await expect(servico.enviarNovaVersao(adminFantasma, a.id, arquivoHtml("<h1>v2</h1>"))).rejects.toThrow();
+      expect(await blobs()).toBe(1);
+      expect((await servico.obterDetalhe(ana, a.id)).versaoAtual).toBe(1);
+    });
+  });
 });

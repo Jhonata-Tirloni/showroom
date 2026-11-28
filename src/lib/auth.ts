@@ -1,9 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { criarUsuarioService } from "@/services/usuarioService";
 import type { Usuario } from "@/types/usuario";
-import { obterDb } from "./db";
+import { obterServicos } from "./servicos";
 import { criarTokenSessao, DURACAO_SESSAO_SEGUNDOS, NOME_COOKIE_SESSAO, obterSegredoSessao, verificarTokenSessao } from "./sessao";
 
 /** Usuário logado e ativo, conferido no banco (não confia apenas no token). */
@@ -11,7 +10,7 @@ export async function obterUsuarioAtual(): Promise<Usuario | null> {
   const token = (await cookies()).get(NOME_COOKIE_SESSAO)?.value;
   const sessao = await verificarTokenSessao(token, obterSegredoSessao());
   if (!sessao) return null;
-  return criarUsuarioService(await obterDb()).obterUsuarioAtivo(sessao.usuarioId);
+  return (await obterServicos()).usuarios.obterUsuarioAtivo(sessao.usuarioId);
 }
 
 export async function exigirUsuario(): Promise<Usuario> {

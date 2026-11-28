@@ -11,6 +11,12 @@
   --color-linha: #d9d5cc;
   --color-sinal: #e2361f;
   --color-ok: #1f7a4d;
+
+  /* Cores semânticas das tags */
+  --color-tag-dados: #1d4ed8;
+  --color-tag-simuladores: #e2361f;
+  --color-tag-descritivos: #1f7a4d;
+  --color-tag-outros: #6b6760;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +28,10 @@
     --color-linha: #33322e;
     --color-sinal: #ff5a3c;
     --color-ok: #4cc38a;
+    --color-tag-dados: #6d9bff;
+    --color-tag-simuladores: #ff5a3c;
+    --color-tag-descritivos: #4cc38a;
+    --color-tag-outros: #a19e96;
   }
 }
 

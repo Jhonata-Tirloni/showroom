@@ -19,8 +19,13 @@
   --color-tag-outros: #6b6760;
 }
 
+/*
+ * Tema escuro: segue o sistema, a menos que a pessoa tenha escolhido um tema
+ * (atributo data-tema no <html>, salvo em cookie e aplicado pelo servidor).
+ */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
     --color-papel: #121211;
     --color-superficie: #1b1b19;
     --color-tinta: #f1efe9;
@@ -33,6 +38,25 @@
     --color-tag-descritivos: #4cc38a;
     --color-tag-outros: #a19e96;
   }
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-papel: #121211;
+  --color-superficie: #1b1b19;
+  --color-tinta: #f1efe9;
+  --color-tinta-suave: #a19e96;
+  --color-linha: #33322e;
+  --color-sinal: #ff5a3c;
+  --color-ok: #4cc38a;
+  --color-tag-dados: #6d9bff;
+  --color-tag-simuladores: #ff5a3c;
+  --color-tag-descritivos: #4cc38a;
+  --color-tag-outros: #a19e96;
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
 }
 
 body {

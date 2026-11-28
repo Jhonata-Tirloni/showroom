@@ -13,7 +13,7 @@ export default async function PaginaNovoArquivo() {
   return (
     <div className="max-w-4xl">
       <Link href="/" className="font-mono text-xs uppercase tracking-[0.14em] text-tinta-suave hover:text-tinta">
-        ← Galeria
+        ← Início
       </Link>
       <Rotulo>
         <span className="mt-6 block">Novo envio</span>

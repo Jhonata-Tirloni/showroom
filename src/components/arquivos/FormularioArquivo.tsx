@@ -4,7 +4,7 @@ import { useState, type ChangeEvent } from "react";
 import type { EstadoAcao } from "@/actions/estado";
 import { useFormularioAcao } from "@/components/ui/useFormularioAcao";
 import { Alerta, Botao, Campo, Rotulo } from "@/components/ui";
-import { TAGS, type DetalheArquivo, type UsuarioResumo, type Visibilidade } from "@/types/arquivo";
+import { TAGS, type DetalheArquivo, type Tag, type UsuarioResumo, type Visibilidade } from "@/types/arquivo";
 import { SeletorUsuarios } from "./SeletorUsuarios";
 import { ESTILO_TAG } from "./tags";
 
@@ -21,6 +21,7 @@ export function FormularioArquivo({ acao, usuarios, inicial }: FormularioArquivo
   const { estado, pendente, acao: enviar, aoEnviar } = useFormularioAcao(acao);
   const [visibilidade, setVisibilidade] = useState<Visibilidade>(inicial?.visibilidade ?? "publico");
   const [titulo, setTitulo] = useState(inicial?.titulo ?? "");
+  const [tag, setTag] = useState<Tag | undefined>(inicial?.tag);
   const [nomeArquivo, setNomeArquivo] = useState<string>();
   const [erroLocal, setErroLocal] = useState<string>();
   const novo = !inicial;
@@ -62,23 +63,32 @@ export function FormularioArquivo({ acao, usuarios, inicial }: FormularioArquivo
         <legend className="mb-3">
           <Rotulo>Tag · obrigatória</Rotulo>
         </legend>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {TAGS.map((tag) => {
-            const e = ESTILO_TAG[tag];
+        <div className="flex flex-wrap gap-2" aria-describedby="ajuda-tag">
+          {TAGS.map((t) => {
+            const e = ESTILO_TAG[t];
             return (
               <label
-                key={tag}
-                className={`relative flex cursor-pointer flex-col gap-1 border-2 border-linha bg-superficie p-4 transition-[border-color,transform] hover:-translate-y-0.5 ${e.bordaSelecionada} has-[:checked]:shadow-[4px_4px_0_0_var(--color-tinta)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sinal`}
+                key={t}
+                className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-linha bg-superficie px-4 text-sm font-medium transition-colors hover:border-tinta/40 ${e.bordaSelecionada} ${e.fundoSelecionado} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sinal`}
               >
-                <input type="radio" name="tag" value={tag} defaultChecked={inicial?.tag === tag} required className="peer sr-only" />
-                <span className={`font-mono text-xs ${e.texto}`}>{e.indice}</span>
-                <span className="text-lg font-semibold tracking-tight">{tag}</span>
-                <span className="text-xs text-tinta-suave">{e.descricao}</span>
-                <span aria-hidden className={`absolute right-3 top-3 hidden size-3 ${e.fundo} peer-checked:block`} />
+                <input
+                  type="radio"
+                  name="tag"
+                  value={t}
+                  defaultChecked={inicial?.tag === t}
+                  onChange={() => setTag(t)}
+                  required
+                  className="sr-only"
+                />
+                <span aria-hidden className={`size-2 rounded-full ${e.fundo}`} />
+                {t}
               </label>
             );
           })}
         </div>
+        <p id="ajuda-tag" className="mt-2 text-xs text-tinta-suave">
+          {tag ? ESTILO_TAG[tag].descricao : "Escolha a categoria que melhor descreve o arquivo."}
+        </p>
       </fieldset>
 
       <fieldset className="flex flex-col gap-4">

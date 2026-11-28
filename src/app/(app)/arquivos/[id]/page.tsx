@@ -47,7 +47,7 @@ export default async function PaginaArquivo({ params, searchParams }: PaginaArqu
     <div className="flex flex-col gap-8">
       <div>
         <Link href="/" className="font-mono text-xs uppercase tracking-[0.14em] text-tinta-suave hover:text-tinta">
-          ← Galeria
+          ← Início
         </Link>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <SeloTag tag={arquivo.tag} />

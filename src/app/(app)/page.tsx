@@ -41,10 +41,7 @@ export default async function PaginaGaleria({ searchParams }: PaginaGaleriaProps
     <div className="flex flex-col gap-10">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <Rotulo>Galeria · {total} arquivo(s)</Rotulo>
-          <h1 className="mt-2 text-5xl font-semibold leading-none tracking-tight sm:text-6xl">
-            Arquivos<span className="text-sinal">.</span>
-          </h1>
+          <Rotulo>Galeria · {total} Página(s)</Rotulo>
         </div>
         <Link
           href="/arquivos/novo"
@@ -54,17 +51,17 @@ export default async function PaginaGaleria({ searchParams }: PaginaGaleriaProps
         </Link>
       </header>
 
-      <nav aria-label="Filtrar por tag" className="grid grid-cols-2 border-y-2 border-tinta sm:grid-cols-5">
-        <IndiceTag href={urlCom(filtros, { tag: undefined })} ativo={!filtros.tag} indice="00" rotulo="Todas" quantidade={total} />
+      <nav aria-label="Filtrar por tag" className="flex flex-wrap gap-2">
+        <FiltroTag href={urlCom(filtros, { tag: undefined })} ativo={!filtros.tag} rotulo="Todas" quantidade={total} classeAtiva="border-tinta bg-tinta/[0.06]" />
         {TAGS.map((t) => (
-          <IndiceTag
+          <FiltroTag
             key={t}
             href={urlCom(filtros, { tag: t })}
             ativo={filtros.tag === t}
-            indice={ESTILO_TAG[t].indice}
             rotulo={t}
             quantidade={contagem[t]}
-            corIndice={ESTILO_TAG[t].texto}
+            ponto={ESTILO_TAG[t].fundo}
+            classeAtiva={ESTILO_TAG[t].filtroAtivo}
           />
         ))}
       </nav>
@@ -82,13 +79,25 @@ export default async function PaginaGaleria({ searchParams }: PaginaGaleriaProps
             className="h-11 border-b-2 border-linha bg-transparent outline-none focus:border-tinta"
           />
         </label>
-        <div role="group" aria-label="Escopo" className="flex border border-tinta text-sm">
-          <Link href={urlCom(filtros, { escopo: "todos" })} className={`px-4 py-2.5 ${filtros.escopo !== "meus" ? "bg-tinta text-papel" : "hover:bg-superficie"}`}>
-            Todos
-          </Link>
-          <Link href={urlCom(filtros, { escopo: "meus" })} className={`px-4 py-2.5 ${filtros.escopo === "meus" ? "bg-tinta text-papel" : "hover:bg-superficie"}`}>
-            Meus
-          </Link>
+        <div role="group" aria-label="Escopo" className="flex rounded-full border border-linha bg-superficie p-1 text-sm">
+          {(
+            [
+              ["todos", "Todos"],
+              ["meus", "Meus"],
+            ] as const
+          ).map(([escopo, rotulo]) => {
+            const ativo = (filtros.escopo === "meus") === (escopo === "meus");
+            return (
+              <Link
+                key={escopo}
+                href={urlCom(filtros, { escopo })}
+                aria-current={ativo ? "page" : undefined}
+                className={`inline-flex h-8 items-center rounded-full px-4 font-medium transition-colors ${ativo ? "bg-tinta text-papel" : "text-tinta-suave hover:text-tinta"}`}
+              >
+                {rotulo}
+              </Link>
+            );
+          })}
         </div>
       </form>
 
@@ -103,27 +112,26 @@ export default async function PaginaGaleria({ searchParams }: PaginaGaleriaProps
   );
 }
 
-interface IndiceTagProps {
+interface FiltroTagProps {
   href: string;
   ativo: boolean;
-  indice: string;
   rotulo: string;
   quantidade: number;
-  corIndice?: string;
+  /** Classe da cor do ponto (ausente em "Todas"). */
+  ponto?: string;
+  classeAtiva: string;
 }
 
-function IndiceTag({ href, ativo, indice, rotulo, quantidade, corIndice = "text-tinta-suave" }: IndiceTagProps) {
+function FiltroTag({ href, ativo, rotulo, quantidade, ponto, classeAtiva }: FiltroTagProps) {
   return (
     <Link
       href={href}
       aria-current={ativo ? "page" : undefined}
-      className={`flex flex-col gap-3 border-linha px-4 py-4 transition-colors odd:border-r sm:border-r sm:last:border-r-0 ${ativo ? "bg-tinta text-papel" : "hover:bg-superficie"}`}
+      className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors ${ativo ? classeAtiva : "border-linha bg-superficie hover:border-tinta/40"}`}
     >
-      <span className={`font-mono text-xs ${ativo ? "text-papel/60" : corIndice}`}>{indice}</span>
-      <span className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold">{rotulo}</span>
-        <span className="font-mono text-2xl tabular-nums">{quantidade}</span>
-      </span>
+      {ponto && <span aria-hidden className={`size-2 rounded-full ${ponto}`} />}
+      {rotulo}
+      <span className="rounded-full bg-tinta/[0.07] px-1.5 font-mono text-xs tabular-nums text-tinta-suave"> {quantidade}</span>
     </Link>
   );
 }

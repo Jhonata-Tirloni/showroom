@@ -103,7 +103,8 @@ test("4. Ana envia um simulador privado compartilhado com Bruno e o HTML roda is
   await ana.locator('input[type="file"]').setInputFiles(arquivo("simulador-de-credito.html", HTML_V1));
   await expect(ana.getByLabel("Título")).toHaveValue("simulador de credito");
   await ana.getByLabel("Título").fill("Simulador de crédito");
-  await ana.locator("label", { hasText: "Calculadoras e simulações" }).click();
+  await ana.locator("label", { hasText: "Simuladores" }).click();
+  await expect(ana.getByText("Calculadoras e simulações interativas")).toBeVisible();
   await ana.getByRole("radio", { name: /Privado/ }).check();
   await ana.getByRole("checkbox", { name: /Bruno/ }).check();
   await capturar(ana, "03-envio");
@@ -154,6 +155,17 @@ test("7. Bruno (compartilhado) vê sem poder editar; Carla não vê", async ({ b
   await expect(bruno.getByRole("button", { name: "Excluir" })).toHaveCount(0);
   await expect(bruno.getByRole("button", { name: "Publicar nova versão" })).toHaveCount(0);
 
+  // "Meus HTML's" mostra só o que a própria pessoa enviou: o arquivo compartilhado não aparece.
+  const nav = bruno.getByRole("navigation", { name: "Navegação principal" });
+  await nav.getByRole("link", { name: "Meus HTML's" }).click();
+  await expect(bruno).toHaveURL("/?escopo=meus");
+  await expect(nav.getByRole("link", { name: "Meus HTML's" })).toHaveAttribute("aria-current", "page");
+  await expect(bruno.getByText("Simulador de crédito")).toHaveCount(0);
+  await nav.getByRole("link", { name: "Início" }).click();
+  await expect(bruno).toHaveURL("/");
+  await expect(nav.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+  await expect(bruno.getByText("Simulador de crédito")).toBeVisible();
+
   const carla = await entrar(browser, "carla@empresa.com");
   await expect(carla.getByText("Simulador de crédito")).toHaveCount(0);
   await carla.goto(arquivoUrl);
@@ -165,9 +177,14 @@ test("8. galeria agrupa por tag e filtra", async ({ browser }) => {
   await ana.goto("/arquivos/novo");
   await ana.locator('input[type="file"]').setInputFiles(arquivo("vendas.html", "<h1>Vendas</h1>"));
   await ana.getByLabel("Título").fill("Painel de vendas");
-  await ana.locator("label", { hasText: "Painéis, relatórios" }).click();
+  await ana.locator("label", { hasText: "Dados" }).click();
   await ana.getByRole("button", { name: "Publicar arquivo" }).click();
   await expect(ana).toHaveURL(/\/arquivos\//);
+
+  await ana.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Meus HTML's" }).click();
+  await expect(ana).toHaveURL("/?escopo=meus");
+  await expect(ana.getByRole("heading", { level: 3, name: "Painel de vendas" })).toBeVisible();
+  await expect(ana.getByRole("heading", { level: 3, name: "Simulador de crédito" })).toBeVisible();
 
   await ana.goto("/");
   await expect(ana.getByRole("heading", { level: 2, name: "Dados" })).toBeVisible();

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Rotulo } from "@/components/ui";
+import { AlternarTema } from "@/components/ui/AlternarTema";
+import { obterTemaEscolhido } from "@/lib/tema";
 
 interface MolduraAutenticacaoProps {
   indice: string;
@@ -9,7 +11,8 @@ interface MolduraAutenticacaoProps {
 }
 
 /** Layout das telas públicas: bloco tipográfico à esquerda, formulário à direita. */
-export function MolduraAutenticacao({ indice, titulo, subtitulo, children }: MolduraAutenticacaoProps) {
+export async function MolduraAutenticacao({ indice, titulo, subtitulo, children }: MolduraAutenticacaoProps) {
+  const tema = await obterTemaEscolhido();
   return (
     <main className="grid min-h-dvh md:grid-cols-[1.1fr_1fr]">
       <section aria-label="Showroom" className="relative flex flex-col justify-between overflow-hidden bg-tinta px-6 py-8 text-papel sm:px-12 sm:py-12">
@@ -37,7 +40,10 @@ export function MolduraAutenticacao({ indice, titulo, subtitulo, children }: Mol
         </ul>
       </section>
 
-      <section aria-labelledby="titulo-formulario" className="flex items-center px-6 py-12 sm:px-12">
+      <section aria-labelledby="titulo-formulario" className="relative flex items-center px-6 py-12 sm:px-12">
+        <div className="absolute right-6 top-6 sm:right-12">
+          <AlternarTema inicial={tema} />
+        </div>
         <div className="w-full max-w-sm">
           <Rotulo>{indice} / {subtitulo}</Rotulo>
           <h2 id="titulo-formulario" className="mt-3 text-3xl font-semibold tracking-tight">

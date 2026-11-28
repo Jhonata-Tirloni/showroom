@@ -5,12 +5,29 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    projects: [
+      {
+        extends: true,
+        test: { name: "unit", include: ["tests/**/*.test.ts"], exclude: ["tests/integracao/**"] },
+      },
+      {
+        // PostgreSQL e MongoDB reais (embedded-postgres + mongodb-memory-server).
+        extends: true,
+        test: {
+          name: "integracao",
+          include: ["tests/integracao/**/*.test.ts"],
+          globalSetup: ["tests/integracao/setup.ts"],
+          testTimeout: 60_000,
+          hookTimeout: 180_000,
+          fileParallelism: false,
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/services/**", "src/repositories/**", "src/validations/**", "src/storage/**"],
-      // auth.ts depende de cookies() do Next: coberto pelo E2E da fase 6.
-      exclude: ["src/lib/auth.ts"],
+      // Dependem do runtime do Next (cookies(), server-only): cobertos pelo E2E (Playwright).
+      exclude: ["src/lib/auth.ts", "src/lib/servicos.ts"],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

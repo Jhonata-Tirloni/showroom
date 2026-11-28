@@ -3,7 +3,7 @@ import type { Db } from "@/lib/db";
 import { ErroNaoEncontrado, ErroProibido, ErroValidacao } from "@/lib/erros";
 import { criarArquivoService, MAX_VERSOES, type ArquivoService } from "@/services/arquivoService";
 import { criarUsuarioService } from "@/services/usuarioService";
-import { criarSqliteArmazenamento } from "@/storage/sqliteArmazenamento";
+import { criarBancoArmazenamento } from "@/storage/bancoArmazenamento";
 import type { DadosEnvio } from "@/types/arquivo";
 import type { Usuario } from "@/types/usuario";
 import { criarDbTeste } from "../helpers/db";
@@ -20,7 +20,7 @@ describe("arquivoService", () => {
 
   beforeEach(async () => {
     db = await criarDbTeste();
-    servico = criarArquivoService(db, criarSqliteArmazenamento(db));
+    servico = criarArquivoService(db, criarBancoArmazenamento(db));
     const usuarios = criarUsuarioService(db);
     admin = await usuarios.instalar({ nome: "Admin", email: "admin@x.com", senha: "senhaAdmin1" });
     const novo = (nome: string) => usuarios.criarUsuario(admin, { nome, email: `${nome.toLowerCase()}@x.com`, senha: "senhaForte1", papel: "usuario" });

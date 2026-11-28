@@ -29,10 +29,10 @@ export function obterSegredoSessao(arquivoDev: string = ARQUIVO_SEGREDO_DEV): st
   if (process.env.NODE_ENV === "production") {
     throw new Error("Defina a variável de ambiente SESSAO_SEGREDO em produção.");
   }
-  if (fs.existsSync(arquivoDev)) return fs.readFileSync(arquivoDev, "utf8").trim();
+  if (fs.existsSync(/*turbopackIgnore: true*/ arquivoDev)) return fs.readFileSync(/*turbopackIgnore: true*/ arquivoDev, "utf8").trim();
   const gerado = crypto.randomBytes(48).toString("base64url");
-  fs.mkdirSync(path.dirname(arquivoDev), { recursive: true });
-  fs.writeFileSync(arquivoDev, gerado, { mode: 0o600 });
+  fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(arquivoDev), { recursive: true });
+  fs.writeFileSync(/*turbopackIgnore: true*/ arquivoDev, gerado, { mode: 0o600 });
   return gerado;
 }
 

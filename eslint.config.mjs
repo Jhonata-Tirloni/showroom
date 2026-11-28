@@ -1,3 +1,5 @@
 import next from "eslint-config-next";
 
-export default [...next, { ignores: [".next/**", "coverage/**", "data/**"] }];
+const config = [...next, { ignores: [".next/**", "coverage/**", "data/**"] }];
+
+export default config;

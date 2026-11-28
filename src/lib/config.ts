@@ -33,10 +33,10 @@ function aplicarAmbiente(config: ConfigApp): ConfigApp {
 }
 
 export function lerConfig(arquivo: string = CAMINHO_CONFIG_PADRAO): ConfigApp {
-  if (!fs.existsSync(arquivo)) return aplicarAmbiente(CONFIG_PADRAO);
+  if (!fs.existsSync(/*turbopackIgnore: true*/ arquivo)) return aplicarAmbiente(CONFIG_PADRAO);
   let bruto: unknown;
   try {
-    bruto = JSON.parse(fs.readFileSync(arquivo, "utf8"));
+    bruto = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ arquivo, "utf8"));
   } catch {
     throw new ErroValidacao("Arquivo de configuração inválido.");
   }
@@ -45,6 +45,6 @@ export function lerConfig(arquivo: string = CAMINHO_CONFIG_PADRAO): ConfigApp {
 
 export function salvarConfig(config: ConfigApp, arquivo: string = CAMINHO_CONFIG_PADRAO): void {
   const valida = validar(config);
-  fs.mkdirSync(path.dirname(arquivo), { recursive: true });
-  fs.writeFileSync(arquivo, JSON.stringify(valida, null, 2), { encoding: "utf8", mode: 0o600 });
+  fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(arquivo), { recursive: true });
+  fs.writeFileSync(/*turbopackIgnore: true*/ arquivo, JSON.stringify(valida, null, 2), { encoding: "utf8", mode: 0o600 });
 }

@@ -9,6 +9,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/services/**", "src/repositories/**", "src/validations/**"],
+      // auth.ts depende de cookies() do Next: coberto pelo E2E da fase 6.
+      exclude: ["src/lib/auth.ts"],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

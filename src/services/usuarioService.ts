@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Db } from "@/lib/db";
 import { ErroConflito, ErroNaoAutorizado, ErroNaoEncontrado, ErroProibido, ErroValidacao } from "@/lib/erros";
-import { gerarHashSenha, verificarSenha } from "@/lib/senha";
+import { compararComHashFicticio, gerarHashSenha, verificarSenha } from "@/lib/senha";
 import { criarAuditoriaRepository } from "@/repositories/auditoriaRepository";
 import { criarUsuarioRepository } from "@/repositories/usuarioRepository";
 import type { Papel, Usuario } from "@/types/usuario";
@@ -69,9 +69,8 @@ export function criarUsuarioService(db: Db) {
     async autenticar(entrada: DadosLogin): Promise<Usuario> {
       const dados = validar(esquemaLogin, entrada);
       const u = await usuarios.buscarPorEmailComSenha(dados.email);
-      // Sempre executa a comparação para não revelar, pelo tempo de resposta, se o e-mail existe.
-      const hash = u?.senhaHash ?? "$2b$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva";
-      const senhaOk = await verificarSenha(dados.senha, hash);
+      // Sempre compara uma senha, para não revelar pelo tempo de resposta se o e-mail existe.
+      const senhaOk = u ? await verificarSenha(dados.senha, u.senhaHash) : await compararComHashFicticio(dados.senha);
       if (!u || !senhaOk || !u.ativo) throw new ErroNaoAutorizado(CREDENCIAIS_INVALIDAS);
       const { senhaHash: _omitido, ...usuario } = u;
       return usuario;

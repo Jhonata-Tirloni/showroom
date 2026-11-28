@@ -18,6 +18,6 @@ export async function configPostgres(arquivos: ConfigApp["arquivos"] = { provedo
   return { dados: { provedor: "postgres", url: await criarBancoPostgres() }, arquivos };
 }
 
-export function configMongo(): ConfigApp["arquivos"] {
+export function configMongo(): Extract<ConfigApp["arquivos"], { provedor: "mongodb" }> {
   return { provedor: "mongodb", url: inject("mongoUrl"), banco: `t_${crypto.randomUUID().slice(0, 8)}` };
 }

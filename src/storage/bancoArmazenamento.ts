@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import type { Db } from "@/lib/db";
 import type { ArmazenamentoArquivos } from "./armazenamento";
 
-export function criarSqliteArmazenamento(db: Db): ArmazenamentoArquivos {
+/** Conteúdo na tabela `conteudos` do próprio banco de dados (SQLite ou PostgreSQL). */
+export function criarBancoArmazenamento(db: Db): ArmazenamentoArquivos {
   return {
     async salvar(conteudo) {
       const chave = crypto.randomUUID();

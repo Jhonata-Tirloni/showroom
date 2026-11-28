@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Indicadores 2026 — Verde Norte Distribuidora</title>
+<style>
+  :root {
+    color-scheme: light;
+    --fundo: #f5f6f3;
+    --superficie: #ffffff;
+    --superficie-2: #f0f3ed;
+    --texto: #161b14;
+    --texto-2: #545d50;
+    --texto-3: #7b8577;
+    --linha: #e1e6dd;
+    --grade: #edf0ea;
+    --marca: #2f8a12;          /* série principal e "melhora" (validado CVD) */
+    --marca-suave: #e5f2de;
+    --negativo: #b42c6b;       /* "piora" (validado CVD contra --marca) */
+    --negativo-suave: #f8e6ef;
+    --meta: #8a9386;           /* linha de referência, não é série */
+    --sombra: 0 1px 2px rgba(20, 30, 15, .05), 0 8px 24px -16px rgba(20, 30, 15, .25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --fundo: #0f110e;
+      --superficie: #191919;
+      --superficie-2: #20231e;
+      --texto: #eef1ec;
+      --texto-2: #b3bbae;
+      --texto-3: #8c9588;
+      --linha: #2c302a;
+      --grade: #252823;
+      --marca: #4fb52a;
+      --marca-suave: #1e2e17;
+      --negativo: #e65f9f;
+      --negativo-suave: #33202a;
+      --meta: #8c9588;
+      --sombra: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .pagina { max-width: 1200px; margin: 0 auto; padding: 32px 16px 56px; }
+
+  header.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; }
+  .empresa { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--texto-2); font-weight: 600; }
+  .empresa .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--marca); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .8rem; }
+  h1 { margin: 8px 0 0; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.02em; line-height: 1.15; }
+  .periodo { font-size: .85rem; color: var(--texto-2); background: var(--superficie); border: 1px solid var(--linha); border-radius: 999px; padding: 6px 14px; }
+
+  h2 { font-size: 1.15rem; margin: 0; letter-spacing: -.01em; }
+  .secao { margin-top: 36px; }
+  .secao > .cabecalho { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .etiqueta { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3); }
+
+  .cartao { background: var(--superficie); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra); padding: 20px; min-width: 0; }
+
+  .resumo { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .resumo { grid-template-columns: 1.6fr 1fr; } }
+  .resumo p { margin: 0 0 10px; color: var(--texto-2); }
+  .resumo p:last-child { margin-bottom: 0; }
+  .resumo strong { color: var(--texto); }
+  .destaques { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .destaques li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; color: var(--texto-2); }
+  .destaques .icone { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; }
+  .icone.bom { background: var(--marca-suave); color: var(--marca); }
+  .icone.ruim { background: var(--negativo-suave); color: var(--negativo); }
+
+  .kpis { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 620px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .kpi { display: flex; flex-direction: column; gap: 10px; }
+  .kpi .nome { font-size: .85rem; font-weight: 600; color: var(--texto-2); }
+  .kpi .valor { font-size: 2rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi .comparacao { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .selo { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: .78rem; }
+  .selo.bom { background: var(--marca-suave); color: var(--texto); }
+  .selo.ruim { background: var(--negativo-suave); color: var(--texto); }
+  .selo .seta { font-size: .7rem; }
+  .selo.bom .seta { color: var(--marca); }
+  .selo.ruim .seta { color: var(--negativo); }
+  .kpi .bloco { border-top: 1px solid var(--linha); padding-top: 10px; font-size: .86rem; color: var(--texto-2); }
+  .kpi .bloco b { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-3); margin-bottom: 2px; }
+
+  .graficos { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 980px) { .graficos.dois { grid-template-columns: 1.5fr 1fr; } }
+  .grafico-titulo { font-size: 1rem; font-weight: 650; margin: 0; }
+  .grafico-sub { font-size: .85rem; color: var(--texto-2); margin: 2px 0 12px; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--texto-2); margin-bottom: 6px; }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .amostra { width: 18px; height: 0; border-top: 2px solid; }
+  .amostra.tracejada { border-top-style: dashed; }
+  .amostra.bloco { width: 10px; height: 10px; border: 0; border-radius: 3px; }
+  .area { position: relative; }
+  .area svg { display: block; width: 100%; overflow: visible; }
+  .area svg text { fill: var(--texto-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .area svg .rotulo-dado { fill: var(--texto); font-weight: 600; font-size: 12px; }
+  .area [tabindex]:focus { outline: none; }
+  .area [tabindex]:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+
+  .dica {
+    position: absolute; pointer-events: none; z-index: 5; min-width: 150px; max-width: 240px;
+    background: var(--superficie); color: var(--texto); border: 1px solid var(--linha); border-radius: 10px;
+    padding: 8px 10px; font-size: .8rem; box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); font-variant-numeric: tabular-nums;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s;
+  }
+  .dica.visivel { opacity: 1; transform: none; }
+  .dica .titulo { font-weight: 700; margin-bottom: 4px; }
+  .dica .linha { display: flex; justify-content: space-between; gap: 12px; color: var(--texto-2); }
+  .dica .linha b { color: var(--texto); }
+
+  details.dados { margin-top: 10px; font-size: .85rem; }
+  details.dados summary { cursor: pointer; color: var(--texto-2); font-weight: 600; }
+  details.dados summary:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; border-radius: 4px; }
+  .tabela-rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--linha); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); font-weight: 700; }
+
+  .diagnostico { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 980px) { .diagnostico { grid-template-columns: 1fr 1fr; } }
+  .achados { margin: 0; padding-left: 18px; color: var(--texto-2); font-size: .92rem; display: grid; gap: 8px; }
+  .achados strong { color: var(--texto); }
+  .nota { font-size: .8rem; color: var(--texto-3); margin: 12px 0 0; border-left: 3px solid var(--linha); padding-left: 10px; }
+  .celula-ruim { color: var(--texto); font-weight: 700; }
+  .celula-ruim::before { content: "● "; color: var(--negativo); font-size: .7rem; }
+
+  footer { margin-top: 40px; font-size: .78rem; color: var(--texto-3); text-align: center; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <div>
+      <div class="empresa"><span class="logo" aria-hidden="true">VN</span>Verde Norte Distribuidora</div>
+      <h1>Painel de Indicadores 2026</h1>
+    </div>
+    <span class="periodo">Jan–Dez 2026 · comparação com 2025</span>
+  </header>
+
+  <!-- 1. Resumo executivo -->
+  <section class="secao" aria-labelledby="t-resumo">
+    <div class="cabecalho"><h2 id="t-resumo">Resumo executivo</h2><span class="etiqueta">Análise descritiva</span></div>
+    <div class="resumo">
+      <div class="cartao" id="narrativa"></div>
+      <div class="cartao">
+        <p class="etiqueta" style="margin:0 0 12px">Em uma frase por tema</p>
+        <ul class="destaques" id="destaques"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Indicadores -->
+  <section class="secao" aria-labelledby="t-kpis">
+    <div class="cabecalho"><h2 id="t-kpis">Indicadores principais</h2><span class="etiqueta">O que aconteceu</span></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <!-- 3. Evolução -->
+  <section class="secao" aria-labelledby="t-evolucao">
+    <div class="cabecalho"><h2 id="t-evolucao">Evolução e composição da receita</h2><span class="etiqueta">Quando e onde</span></div>
+    <div class="graficos dois">
+      <div class="cartao">
+        <p class="grafico-titulo">Receita mensal vs. meta</p>
+        <p class="grafico-sub" id="sub-mensal"></p>
+        <div class="legenda" aria-hidden="true">
+          <span><i class="amostra" style="border-color:var(--marca)"></i>Receita realizada</span>
+          <span><i class="amostra tracejada" style="border-color:var(--meta)"></i>Meta</span>
+        </div>
+        <div class="area" id="g-mensal"></div>
+        <details class="dados"><summary>Ver dados em tabela</summary><div class="tabela-rolagem" id="tb-mensal"></div></details>
+      </div>
+      <div class="cartao">
+        <p class="grafico-titulo">Receita por região</p>
+        <p class="grafico-sub" id="sub-regiao"></p>
+        <div class="area" id="g-regiao"></div>
+        <details class="dados"><summary>Ver dados em tabela</summary><div class="tabela-rolagem" id="tb-regiao"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Diagnóstico -->
+  <section class="secao" aria-labelledby="t-diag">
+    <div class="cabecalho"><h2 id="t-diag">Por que a receita caiu no 3º trimestre?</h2><span class="etiqueta">Análise diagnóstica</span></div>
+    <div class="diagnostico">
+      <div class="cartao">
+        <p class="grafico-titulo">Ponte de receita: 2º → 3º trimestre</p>
+        <p class="grafico-sub">Quanto cada fator somou ou subtraiu (R$ mil).</p>
+        <div class="legenda" aria-hidden="true">
+          <span><i class="amostra bloco" style="background:var(--marca)"></i>Aumentou a receita</span>
+          <span><i class="amostra bloco" style="background:var(--negativo)"></i>Reduziu a receita</span>
+          <span><i class="amostra bloco" style="background:var(--meta)"></i>Total do trimestre</span>
+        </div>
+        <div class="area" id="g-ponte"></div>
+        <details class="dados"><summary>Ver dados em tabela</summary><div class="tabela-rolagem" id="tb-ponte"></div></details>
+      </div>
+      <div class="cartao">
+        <p class="grafico-titulo">O que os dados indicam</p>
+        <ol class="achados" id="achados" style="margin-top:12px"></ol>
+        <p class="grafico-titulo" style="margin-top:20px">Região Sul, mês a mês</p>
+        <p class="grafico-sub">O prazo de entrega subiu antes do churn e da queda do NPS. <span aria-hidden="true" style="color:var(--negativo)">●</span> pior valor de cada indicador.</p>
+        <div class="tabela-rolagem" id="tb-sul"></div>
+        <p class="nota">Correlação no tempo não prova causa. A hipótese operacional (troca de transportadora em julho) deve ser confirmada com as justificativas de cancelamento registradas pelo time comercial.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Dados fictícios para demonstração · Valores em reais (R$), receita líquida.</footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Dados (fonte única: todos os números exibidos derivam daqui) ----------
+  const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const receitaMensal = [1180, 1215, 1290, 1320, 1365, 1410, 1335, 1290, 1310, 1395, 1460, 1540]; // R$ mil
+  const metaMensal = MESES.map((_, i) => 1200 + 30 * i);
+  const regioes = [
+    { nome: "Sudeste", r2026: 6820, r2025: 6010 },
+    { nome: "Sul", r2026: 3110, r2025: 3200 },
+    { nome: "Nordeste", r2026: 2620, r2025: 2250 },
+    { nome: "Centro-Oeste", r2026: 2190, r2025: 1830 },
+    { nome: "Norte", r2026: 1370, r2025: 1230 },
+  ];
+  const receita2025 = regioes.reduce((s, r) => s + r.r2025, 0);
+  const ticket = { a2026: 4870, a2025: 4610 };
+  const margem = { a2026: 34.2, a2025: 36.1 };
+  const churn = { a2026: 2.8, a2025: 1.9 };
+  const nps = { a2026: 41, a2025: 48 };
+  const ponte = [
+    { nome: "Novos clientes", curto: "Novos", valor: 85, explica: "Mais pedidos de clientes conquistados no trimestre." },
+    { nome: "Descontos", curto: "Desc.", valor: -95, explica: "Campanha de preço para segurar clientes em risco." },
+    { nome: "Churn no Sul", curto: "Churn", valor: -120, explica: "Clientes da região Sul que deixaram de comprar." },
+    { nome: "Mix de produtos", curto: "Mix", valor: -30, explica: "Vendas migraram para itens de menor valor." },
+  ];
+  const sul = [
+    { mes: "Jun", prazo: 3.1, churn: 1.8, nps: 46 },
+    { mes: "Jul", prazo: 4.2, churn: 3.9, nps: 34 },
+    { mes: "Ago", prazo: 4.8, churn: 4.6, nps: 29 },
+    { mes: "Set", prazo: 4.6, churn: 4.1, nps: 31 },
+  ];
+
+  // ---------- Derivados ----------
+  const soma = (a) => a.reduce((s, v) => s + v, 0);
+  const receita2026 = soma(receitaMensal);
+  const meta2026 = soma(metaMensal);
+  const pedidos = { a2026: Math.round((receita2026 * 1000) / ticket.a2026), a2025: Math.round((receita2025 * 1000) / ticket.a2025) };
+  const trimestre = (t) => soma(receitaMensal.slice(t * 3, t * 3 + 3));
+  const q2 = trimestre(1), q3 = trimestre(2);
+  const mesesAcimaMeta = receitaMensal.filter((v, i) => v >= metaMensal[i]).length;
+  const variacao = (a, b) => (a / b - 1) * 100;
+
+  if (Math.abs(q2 + soma(ponte.map((p) => p.valor)) - q3) > 0.001) throw new Error("Ponte de receita não fecha com os trimestres.");
+
+  // ---------- Formatação ----------
+  const nf = (v, casas = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  const milhoes = (mil) => `R$ ${nf(mil / 1000, 1)} mi`;
+  const reaisMil = (mil) => `R$ ${nf(mil)} mil`;
+  const pct = (v, casas = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${nf(Math.abs(v), casas)}%`;
+  const pp = (v) => `${v > 0 ? "+" : "−"}${nf(Math.abs(v), 1)} p.p.`;
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- Resumo ----------
+  const crescReceita = variacao(receita2026, receita2025);
+  const atingimento = (receita2026 / meta2026) * 100;
+  const quedaQ3 = q3 - q2;
+  const churnSul = ponte.find((p) => p.nome === "Churn no Sul").valor;
+
+  $("narrativa").innerHTML = `
+    <p>Em 2026 a receita líquida somou <strong>${milhoes(receita2026)}</strong>, alta de <strong>${nf(crescReceita, 1)}%</strong> sobre 2025, mas
+    <strong>${nf(100 - atingimento, 1)}% abaixo da meta</strong> anual de ${milhoes(meta2026)}. A receita superou a meta em apenas ${mesesAcimaMeta} dos 12 meses.</p>
+    <p>O crescimento veio de duas frentes com pesos parecidos: <strong>mais pedidos (${pct(variacao(pedidos.a2026, pedidos.a2025))})</strong> e
+    <strong>ticket médio maior (${pct(variacao(ticket.a2026, ticket.a2025))})</strong>.</p>
+    <p>A qualidade do resultado piorou: a margem bruta caiu <strong>${pp(margem.a2026 - margem.a2025).replace("−", "")}</strong>, o churn mensal subiu para
+    <strong>${nf(churn.a2026, 1)}%</strong> e o NPS recuou ${nps.a2025 - nps.a2026} pontos. O 3º trimestre concentrou o problema: a receita caiu
+    <strong>${reaisMil(Math.abs(quedaQ3))}</strong> frente ao 2º, e a perda de clientes no Sul explica ${nf((churnSul / quedaQ3) * 100)}% dessa queda.</p>`;
+
+  const destaques = [
+    ["bom", "▲", `Receita cresceu ${pct(crescReceita)} no ano.`],
+    ["ruim", "▼", `Meta anual não atingida (${nf(atingimento, 1)}%).`],
+    ["ruim", "▼", `Margem bruta em queda: ${nf(margem.a2026, 1)}% (${pp(margem.a2026 - margem.a2025)}).`],
+    ["ruim", "▼", "Sul é a única região que encolheu."],
+    ["bom", "▲", "4º trimestre retomou o crescimento acima de 2025."],
+  ];
+  $("destaques").innerHTML = destaques.map(([t, s, txt]) =>
+    `<li><span class="icone ${t}" aria-hidden="true">${s}</span><span><span class="sr-only">${t === "bom" ? "Positivo: " : "Atenção: "}</span>${txt}</span></li>`).join("");
+
+  // ---------- KPIs ----------
+  const kpis = [
+    { nome: "Receita líquida", valor: milhoes(receita2026), atual: receita2026, anterior: receita2025, maiorMelhor: true, tipo: "pct",
+      anteriorTxt: milhoes(receita2025),
+      significa: "Tudo o que foi faturado, já descontados impostos, devoluções e abatimentos.",
+      leitura: `Cresceu ${nf(crescReceita, 1)}%, mas ficou ${reaisMil(meta2026 - receita2026)} abaixo da meta.` },
+    { nome: "Margem bruta", valor: `${nf(margem.a2026, 1)}%`, atual: margem.a2026, anterior: margem.a2025, maiorMelhor: true, tipo: "pp",
+      anteriorTxt: `${nf(margem.a2025, 1)}%`,
+      significa: "Quanto sobra de cada R$ 100 vendidos após o custo das mercadorias.",
+      leitura: "Os descontos do 3º trimestre reduziram preço sem reduzir custo, apertando a margem." },
+    { nome: "Ticket médio", valor: `R$ ${nf(ticket.a2026)}`, atual: ticket.a2026, anterior: ticket.a2025, maiorMelhor: true, tipo: "pct",
+      anteriorTxt: `R$ ${nf(ticket.a2025)}`,
+      significa: "Valor médio de cada pedido (receita ÷ número de pedidos).",
+      leitura: "Subiu com o reajuste de tabela de março e pedidos maiores no Sudeste." },
+    { nome: "Pedidos no ano", valor: nf(pedidos.a2026), atual: pedidos.a2026, anterior: pedidos.a2025, maiorMelhor: true, tipo: "pct",
+      anteriorTxt: nf(pedidos.a2025),
+      significa: "Quantidade de pedidos faturados no período.",
+      leitura: "Crescimento puxado por novos clientes no Nordeste e no Centro-Oeste." },
+    { nome: "Churn mensal médio", valor: `${nf(churn.a2026, 1)}%`, atual: churn.a2026, anterior: churn.a2025, maiorMelhor: false, tipo: "pp",
+      anteriorTxt: `${nf(churn.a2025, 1)}%`,
+      significa: "Percentual de clientes ativos que param de comprar a cada mês. Quanto menor, melhor.",
+      leitura: "O pico ocorreu entre julho e setembro, concentrado na região Sul." },
+    { nome: "NPS", valor: nf(nps.a2026), atual: nps.a2026, anterior: nps.a2025, maiorMelhor: true, tipo: "pts",
+      anteriorTxt: nf(nps.a2025),
+      significa: "Disposição dos clientes em recomendar a empresa, de −100 a +100.",
+      leitura: "A queda acompanha o aumento do prazo de entrega no Sul." },
+  ];
+
+  $("kpis").innerHTML = kpis.map((k) => {
+    const delta = k.tipo === "pct" ? variacao(k.atual, k.anterior) : k.atual - k.anterior;
+    const melhorou = k.maiorMelhor ? delta > 0 : delta < 0;
+    const txtDelta = k.tipo === "pct" ? pct(delta) : k.tipo === "pp" ? pp(delta) : `${delta > 0 ? "+" : "−"}${nf(Math.abs(delta))} pts`;
+    return `<article class="cartao kpi" aria-label="${k.nome}">
+      <span class="nome">${k.nome}</span>
+      <span class="valor">${k.valor}</span>
+      <span class="comparacao">
+        <span class="selo ${melhorou ? "bom" : "ruim"}"><span class="seta" aria-hidden="true">${delta > 0 ? "▲" : "▼"}</span>${txtDelta} · ${melhorou ? "melhora" : "piora"}</span>
+        <span>2025: ${k.anteriorTxt}</span>
+      </span>
+      <div class="bloco"><b>O que significa</b>${k.significa}</div>
+      <div class="bloco"><b>Leitura</b>${k.leitura}</div>
+    </article>`;
+  }).join("");
+
+  // ---------- Infraestrutura de gráficos (SVG + dica ao passar o mouse/focar) ----------
+  const NS = "http://www.w3.org/2000/svg";
+  function svg(tag, atributos = {}, pai) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(atributos)) n.setAttribute(k, v);
+    if (pai) pai.appendChild(n);
+    return n;
+  }
+  function criarDica(area) {
+    const dica = document.createElement("div");
+    dica.className = "dica";
+    dica.setAttribute("role", "status");
+    area.appendChild(dica);
+    return {
+      mostrar(html, x, y) {
+        dica.innerHTML = html;
+        dica.classList.add("visivel");
+        const largura = area.clientWidth, w = dica.offsetWidth, h = dica.offsetHeight;
+        dica.style.left = `${Math.min(Math.max(x - w / 2, 0), largura - w)}px`;
+        dica.style.top = `${Math.max(y - h - 12, 0)}px`;
+      },
+      esconder() { dica.classList.remove("visivel"); },
+    };
+  }
+  const linhaDica = (rotulo, valor) => `<div class="linha"><span>${rotulo}</span><b>${valor}</b></div>`;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  /** Redesenha quando o cartão muda de largura, para manter textos legíveis em qualquer tela. */
+  function responsivo(area, desenhar) {
+    let ultima = 0;
+    new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      if (w && w !== ultima) { ultima = w; desenhar(w); }
+    }).observe(area);
+  }
+
+  function tabela(destino, cabecalho, linhas) {
+    $(destino).innerHTML = `<table><thead><tr>${cabecalho.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead>
+      <tbody>${linhas.map((l) => `<tr>${l.map((c, i) => (i === 0 ? `<th scope="row" style="text-align:left;font-weight:600;text-transform:none;letter-spacing:0;color:inherit">${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+
+  // ---------- Gráfico 1: receita mensal vs meta (linha + referência) ----------
+  $("sub-mensal").textContent = `R$ mil por mês. Acima da meta em ${mesesAcimaMeta} de 12 meses; o vale de agosto marca o pior momento do ano.`;
+  (() => {
+    const area = $("g-mensal");
+    const dica = criarDica(area);
+    responsivo(area, (W) => {
+      area.querySelector("svg")?.remove();
+      const H = 260, m = { t: 16, r: 12, b: 28, l: 44 };
+      const iw = W - m.l - m.r, ih = H - m.t - m.b;
+      const yMin = 1000, yMax = 1600;
+      const x = (i) => m.l + (iw * i) / (MESES.length - 1);
+      const y = (v) => m.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
+      const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Receita mensal e meta, de janeiro a dezembro de 2026" });
+      area.prepend(s);
+
+      for (let v = yMin; v <= yMax; v += 100) {
+        svg("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css("--grade"), "stroke-width": 1 }, s);
+        svg("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, s).textContent = nf(v);
+      }
+      const passo = W < 480 ? 2 : 1;
+      MESES.forEach((mes, i) => { if (i % passo === 0) svg("text", { x: x(i), y: H - 8, "text-anchor": "middle" }, s).textContent = mes; });
+
+      const caminho = (serie) => serie.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("");
+      svg("path", { d: caminho(metaMensal), fill: "none", stroke: css("--meta"), "stroke-width": 2, "stroke-dasharray": "5 5" }, s);
+      svg("path", { d: caminho(receitaMensal), fill: "none", stroke: css("--marca"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, s);
+
+      // Rótulos seletivos: só o fim da série e o pior mês.
+      const segundoSemestre = receitaMensal.slice(6);
+      const iMin = 6 + segundoSemestre.indexOf(Math.min(...segundoSemestre));
+      for (const i of [iMin, MESES.length - 1]) {
+        svg("circle", { cx: x(i), cy: y(receitaMensal[i]), r: 4, fill: css("--marca"), stroke: css("--superficie"), "stroke-width": 2 }, s);
+        svg("text", { x: x(i), y: y(receitaMensal[i]) + (i === iMin ? 20 : -10), "text-anchor": i === MESES.length - 1 ? "end" : "middle", class: "rotulo-dado" }, s).textContent = nf(receitaMensal[i]);
+      }
+
+      const guia = svg("line", { y1: m.t, y2: m.t + ih, stroke: css("--texto-3"), "stroke-width": 1, opacity: 0 }, s);
+      const ponto = svg("circle", { r: 5, fill: css("--marca"), stroke: css("--superficie"), "stroke-width": 2, opacity: 0 }, s);
+      const alvo = svg("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", tabindex: 0, "aria-label": "Use as setas para navegar pelos meses" }, s);
+      let atual = MESES.length - 1;
+
+      function exibir(i) {
+        atual = i;
+        guia.setAttribute("x1", x(i)); guia.setAttribute("x2", x(i)); guia.setAttribute("opacity", 1);
+        ponto.setAttribute("cx", x(i)); ponto.setAttribute("cy", y(receitaMensal[i])); ponto.setAttribute("opacity", 1);
+        const dif = receitaMensal[i] - metaMensal[i];
+        dica.mostrar(`<div class="titulo">${MESES[i]} 2026</div>${linhaDica("Receita", reaisMil(receitaMensal[i]))}${linhaDica("Meta", reaisMil(metaMensal[i]))}${linhaDica(dif >= 0 ? "Acima da meta" : "Abaixo da meta", reaisMil(Math.abs(dif)))}`, x(i), y(Math.max(receitaMensal[i], metaMensal[i])));
+      }
+      function esconder() { guia.setAttribute("opacity", 0); ponto.setAttribute("opacity", 0); dica.esconder(); }
+      alvo.addEventListener("pointermove", (e) => {
+        const r = s.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * W;
+        exibir(Math.max(0, Math.min(MESES.length - 1, Math.round(((px - m.l) / iw) * (MESES.length - 1)))));
+      });
+      alvo.addEventListener("pointerleave", esconder);
+      alvo.addEventListener("focus", () => exibir(atual));
+      alvo.addEventListener("blur", esconder);
+      alvo.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { exibir(Math.min(atual + 1, MESES.length - 1)); e.preventDefault(); }
+        if (e.key === "ArrowLeft") { exibir(Math.max(atual - 1, 0)); e.preventDefault(); }
+      });
+    });
+    tabela("tb-mensal", ["Mês", "Receita", "Meta", "Diferença"],
+      MESES.map((mes, i) => [mes, nf(receitaMensal[i]), nf(metaMensal[i]), `${receitaMensal[i] - metaMensal[i] >= 0 ? "+" : "−"}${nf(Math.abs(receitaMensal[i] - metaMensal[i]))}`]));
+  })();
+
+  // ---------- Gráfico 2: receita por região (barras horizontais, uma série) ----------
+  const ordenadas = [...regioes].sort((a, b) => b.r2026 - a.r2026);
+  const encolheram = regioes.filter((r) => r.r2026 < r.r2025).map((r) => r.nome);
+  $("sub-regiao").textContent = `R$ mil em 2026 e variação vs. 2025. ${encolheram.join(", ")} foi a única região em queda.`;
+  (() => {
+    const area = $("g-regiao");
+    const dica = criarDica(area);
+    responsivo(area, (W) => {
+      area.querySelector("svg")?.remove();
+      const linhaH = 46, m = { t: 4, r: 8, b: 4, l: 0 };
+      const H = m.t + m.b + linhaH * ordenadas.length;
+      const max = ordenadas[0].r2026;
+      const larguraBarra = (v) => Math.max(4, ((W - m.l - m.r - 64) * v) / max);
+      const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Receita por região em 2026" });
+      area.prepend(s);
+      ordenadas.forEach((r, i) => {
+        const y0 = m.t + i * linhaH;
+        svg("text", { x: m.l, y: y0 + 12, class: "rotulo-dado", style: "font-weight:600" }, s).textContent = r.nome;
+        const v = variacao(r.r2026, r.r2025);
+        svg("text", { x: W - m.r, y: y0 + 12, "text-anchor": "end" }, s).textContent = `${pct(v)} vs. 2025`;
+        const g = svg("g", { tabindex: 0, role: "img", "aria-label": `${r.nome}: ${reaisMil(r.r2026)}, ${pct(v)} vs. 2025` }, s);
+        const w = larguraBarra(r.r2026);
+        svg("rect", { x: m.l, y: y0 + 20, width: w, height: 14, rx: 4, fill: css("--marca") }, g);
+        svg("text", { x: m.l + w + 6, y: y0 + 31, class: "rotulo-dado" }, g).textContent = nf(r.r2026);
+        svg("rect", { x: m.l, y: y0, width: W, height: linhaH, fill: "transparent" }, g);
+        const mostrar = () => dica.mostrar(`<div class="titulo">${r.nome}</div>${linhaDica("2026", reaisMil(r.r2026))}${linhaDica("2025", reaisMil(r.r2025))}${linhaDica("Variação", pct(v))}${linhaDica("Participação", `${nf((r.r2026 / receita2026) * 100, 1)}%`)}`, m.l + w / 2, y0 + 20);
+        g.addEventListener("pointerenter", mostrar);
+        g.addEventListener("focus", mostrar);
+        g.addEventListener("pointerleave", dica.esconder);
+        g.addEventListener("blur", dica.esconder);
+      });
+    });
+    tabela("tb-regiao", ["Região", "2026", "2025", "Variação", "Participação"],
+      ordenadas.map((r) => [r.nome, nf(r.r2026), nf(r.r2025), pct(variacao(r.r2026, r.r2025)), `${nf((r.r2026 / receita2026) * 100, 1)}%`]));
+  })();
+
+  // ---------- Gráfico 3: ponte de receita (cascata) ----------
+  (() => {
+    const area = $("g-ponte");
+    const dica = criarDica(area);
+    const etapas = [{ nome: "2º tri", total: q2 }, ...ponte, { nome: "3º tri", total: q3 }];
+    responsivo(area, (W) => {
+      area.querySelector("svg")?.remove();
+      const H = 290, m = { t: 22, r: 8, b: 62, l: 8 };
+      const iw = W - m.l - m.r, ih = H - m.t - m.b;
+      // Eixo truncado de propósito em uma cascata de variações; o corte é sinalizado no rótulo do eixo.
+      const niveis = [q2, ...ponte.map((_, i) => q2 + soma(ponte.slice(0, i + 1).map((p) => p.valor)))];
+      const yMin = Math.floor((Math.min(...niveis) - 150) / 100) * 100;
+      const yMax = Math.ceil((Math.max(...niveis) + 40) / 50) * 50;
+      const y = (v) => m.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
+      const banda = iw / etapas.length, larg = Math.min(56, banda * 0.62);
+      const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Ponte de receita do segundo para o terceiro trimestre" });
+      area.prepend(s);
+      svg("text", { x: m.l, y: H - 4 }, s).textContent = `Eixo começa em R$ ${nf(yMin)} mil.`;
+      let acumulado = q2;
+      etapas.forEach((e, i) => {
+        const cx = m.l + banda * i + banda / 2;
+        const ehTotal = "total" in e;
+        const de = ehTotal ? yMin : acumulado;
+        const ate = ehTotal ? e.total : acumulado + e.valor;
+        if (!ehTotal) acumulado = ate;
+        const topo = y(Math.max(de, ate)), base = y(Math.min(de, ate));
+        const cor = ehTotal ? css("--meta") : e.valor >= 0 ? css("--marca") : css("--negativo");
+        const g = svg("g", { tabindex: 0, role: "img", "aria-label": ehTotal ? `${e.nome}: ${reaisMil(e.total)}` : `${e.nome}: ${e.valor > 0 ? "mais" : "menos"} ${reaisMil(Math.abs(e.valor))}` }, s);
+        svg("rect", { x: cx - larg / 2, y: topo, width: larg, height: Math.max(2, base - topo), rx: 4, fill: cor }, g);
+        const rotulo = ehTotal ? nf(e.total) : `${e.valor > 0 ? "+" : "−"}${nf(Math.abs(e.valor))}`;
+        svg("text", { x: cx, y: topo - 6, "text-anchor": "middle", class: "rotulo-dado" }, g).textContent = rotulo;
+        // Conector até a próxima barra.
+        if (i < etapas.length - 1) {
+          svg("line", { x1: cx + larg / 2, x2: cx + banda - larg / 2, y1: y(ehTotal ? e.total : ate), y2: y(ehTotal ? e.total : ate), stroke: css("--texto-3"), "stroke-width": 1, "stroke-dasharray": "2 3" }, s);
+        }
+        // Em telas estreitas usa o nome curto; a dica e a tabela mantêm o nome completo.
+        const nomeEixo = W < 480 && e.curto ? e.curto : e.nome;
+        const nomes = nomeEixo.split(" ").reduce((linhas, palavra) => {
+          const ultima = linhas[linhas.length - 1];
+          if (ultima && (ultima + " " + palavra).length <= 10) linhas[linhas.length - 1] = `${ultima} ${palavra}`;
+          else linhas.push(palavra);
+          return linhas;
+        }, []);
+        const tx = svg("text", { x: cx, y: H - m.b + 16, "text-anchor": "middle" }, s);
+        nomes.forEach((parte, j) => { const t = svg("tspan", { x: cx, dy: j ? 13 : 0 }, tx); t.textContent = parte; });
+        svg("rect", { x: cx - banda / 2, y: m.t, width: banda, height: ih, fill: "transparent" }, g);
+        const mostrar = () => dica.mostrar(ehTotal
+          ? `<div class="titulo">Receita do ${e.nome}</div>${linhaDica("Total", reaisMil(e.total))}`
+          : `<div class="titulo">${e.nome}</div>${linhaDica("Efeito", `${e.valor > 0 ? "+" : "−"}${reaisMil(Math.abs(e.valor))}`)}<div style="margin-top:4px;color:var(--texto-2)">${e.explica}</div>`, cx, topo);
+        g.addEventListener("pointerenter", mostrar);
+        g.addEventListener("focus", mostrar);
+        g.addEventListener("pointerleave", dica.esconder);
+        g.addEventListener("blur", dica.esconder);
+      });
+    });
+    tabela("tb-ponte", ["Etapa", "Efeito (R$ mil)", "Explicação"], [
+      ["Receita do 2º trimestre", nf(q2), "Abr–Jun"],
+      ...ponte.map((p) => [p.nome, `${p.valor > 0 ? "+" : "−"}${nf(Math.abs(p.valor))}`, p.explica]),
+      ["Receita do 3º trimestre", nf(q3), "Jul–Set"],
+    ]);
+  })();
+
+  // ---------- Achados e tabela do Sul ----------
+  const perdas = ponte.filter((p) => p.valor < 0);
+  const totalPerdas = Math.abs(soma(perdas.map((p) => p.valor)));
+  $("achados").innerHTML = [
+    `<strong>A queda de ${reaisMil(Math.abs(quedaQ3))} tem uma causa principal:</strong> o churn no Sul tirou ${reaisMil(Math.abs(churnSul))}, o equivalente a ${nf((churnSul / quedaQ3) * 100)}% da queda líquida (ou ${nf((Math.abs(churnSul) / totalPerdas) * 100)}% de todas as perdas antes de somar os ganhos).`,
+    `<strong>Os descontos não seguraram os clientes.</strong> Custaram ${reaisMil(95)} em receita e pressionaram a margem, enquanto o churn continuou alto.`,
+    `<strong>A aquisição funcionou.</strong> Novos clientes somaram ${reaisMil(85)}, o bastante para compensar só parte das perdas.`,
+    `<strong>No Sul, o prazo de entrega subiu ${nf(((sul[2].prazo / sul[0].prazo) - 1) * 100)}% de junho a agosto</strong>, um mês antes do pico de churn e da queda do NPS regional.`,
+  ].map((t) => `<li>${t}</li>`).join("");
+
+  const pioresSul = { prazo: Math.max(...sul.map((l) => l.prazo)), churn: Math.max(...sul.map((l) => l.churn)), nps: Math.min(...sul.map((l) => l.nps)) };
+  tabela("tb-sul", ["Mês", "Prazo de entrega", "Churn", "NPS"], sul.map((l) => [
+    l.mes,
+    l.prazo === pioresSul.prazo ? `<span class="celula-ruim"><span class="sr-only">Pior valor: </span>${nf(l.prazo, 1)} dias</span>` : `${nf(l.prazo, 1)} dias`,
+    l.churn === pioresSul.churn ? `<span class="celula-ruim"><span class="sr-only">Pior valor: </span>${nf(l.churn, 1)}%</span>` : `${nf(l.churn, 1)}%`,
+    l.nps === pioresSul.nps ? `<span class="celula-ruim"><span class="sr-only">Pior valor: </span>${l.nps}</span>` : `${l.nps}`,
+  ]));
+})();
+</script>
+<style>.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }</style>
+</body>
+</html>

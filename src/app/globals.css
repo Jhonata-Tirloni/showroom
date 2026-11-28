@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--fonte-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--fonte-mono), ui-monospace, monospace;
+
+  --color-papel: #f4f2ee;
+  --color-superficie: #ffffff;
+  --color-tinta: #141414;
+  --color-tinta-suave: #5c5a55;
+  --color-linha: #d9d5cc;
+  --color-sinal: #e2361f;
+  --color-ok: #1f7a4d;
+
+  /* Cores semânticas das tags */
+  --color-tag-dados: #1d4ed8;
+  --color-tag-simuladores: #e2361f;
+  --color-tag-descritivos: #1f7a4d;
+  --color-tag-outros: #6b6760;
+}
+
+/*
+ * Tema escuro: segue o sistema, a menos que a pessoa tenha escolhido um tema
+ * (atributo data-tema no <html>, salvo em cookie e aplicado pelo servidor).
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --color-papel: #121211;
+    --color-superficie: #1b1b19;
+    --color-tinta: #f1efe9;
+    --color-tinta-suave: #a19e96;
+    --color-linha: #33322e;
+    --color-sinal: #ff5a3c;
+    --color-ok: #4cc38a;
+    --color-tag-dados: #6d9bff;
+    --color-tag-simuladores: #ff5a3c;
+    --color-tag-descritivos: #4cc38a;
+    --color-tag-outros: #a19e96;
+  }
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-papel: #121211;
+  --color-superficie: #1b1b19;
+  --color-tinta: #f1efe9;
+  --color-tinta-suave: #a19e96;
+  --color-linha: #33322e;
+  --color-sinal: #ff5a3c;
+  --color-ok: #4cc38a;
+  --color-tag-dados: #6d9bff;
+  --color-tag-simuladores: #ff5a3c;
+  --color-tag-descritivos: #4cc38a;
+  --color-tag-outros: #a19e96;
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sinal);
+  outline-offset: 2px;
+}

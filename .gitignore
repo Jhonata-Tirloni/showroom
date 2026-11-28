@@ -1,0 +1,14 @@
+node_modules/
+.next/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+# dados locais (SQLite + config com credenciais)
+data/
+
+# testes E2E (banco temporário, relatórios, capturas)
+.e2e/
+test-results/
+playwright-report/

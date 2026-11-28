@@ -1,0 +1,4 @@
+allowBuilds:
+  '@embedded-postgres/darwin-arm64': true
+  better-sqlite3: true
+  mongodb-memory-server: true

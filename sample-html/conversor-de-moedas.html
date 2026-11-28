@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de Moedas</title>
+<style>
+  :root {
+    color-scheme: light;
+    --verde-950: #0f2a05;
+    --verde-800: #1f5408;
+    --verde-700: #2b730a;   /* botões: contraste AA com texto branco */
+    --verde-600: #3fa110;   /* cor da marca */
+    --verde-400: #7cc95a;
+    --verde-200: #c7e8b6;
+    --verde-100: #e6f4de;
+    --verde-50:  #f4faf0;
+    --fundo: #f3f6f1;
+    --superficie: #ffffff;
+    --texto: #15210f;
+    --texto-suave: #5a6655;
+    --linha: #dfe6da;
+    --sombra: 0 1px 2px rgba(15, 42, 5, .06), 0 12px 32px -12px rgba(15, 42, 5, .18);
+    --raio: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --verde-700: #4fb52a;
+      --verde-600: #5cc232;
+      --verde-200: #2c4a1f;
+      --verde-100: #1d3014;
+      --verde-50:  #172412;
+      --fundo: #0d120b;
+      --superficie: #151c12;
+      --texto: #eaf2e5;
+      --texto-suave: #9aab92;
+      --linha: #263221;
+      --sombra: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1200px 500px at 10% -10%, color-mix(in oklab, var(--verde-600) 18%, transparent), transparent 60%),
+      radial-gradient(900px 420px at 110% 10%, color-mix(in oklab, var(--verde-400) 14%, transparent), transparent 60%),
+      var(--fundo);
+    color: var(--texto);
+    -webkit-font-smoothing: antialiased;
+  }
+  .pagina { max-width: 980px; margin: 0 auto; padding: 32px 16px 48px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--verde-600), var(--verde-800)); color: #fff;
+    box-shadow: 0 8px 20px -8px var(--verde-600);
+  }
+  h1 { font-size: 1.35rem; margin: 0; letter-spacing: -.02em; }
+  .subtitulo { margin: 2px 0 0; font-size: .85rem; color: var(--texto-suave); }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    font-size: .8rem; background: var(--superficie); border: 1px solid var(--linha); color: var(--texto-suave);
+  }
+  .status .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--texto-suave); }
+  .status[data-estado="ao-vivo"] .ponto { background: var(--verde-600); box-shadow: 0 0 0 4px color-mix(in oklab, var(--verde-600) 25%, transparent); }
+  .status[data-estado="offline"] .ponto { background: #d08a00; }
+  .status[data-estado="carregando"] .ponto { animation: pulsar 1s infinite alternate; }
+  @keyframes pulsar { to { opacity: .25; } }
+
+  .grade { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 860px) { .grade { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+
+  .cartao { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); padding: 24px; }
+  .cartao h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--texto-suave); margin: 0 0 16px; font-weight: 600; }
+
+  label.rotulo { display: block; font-size: .8rem; font-weight: 600; color: var(--texto-suave); margin-bottom: 6px; }
+  .campo-valor {
+    display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--linha); border-radius: 14px;
+    padding: 0 16px; background: var(--verde-50); transition: border-color .15s, box-shadow .15s;
+  }
+  .campo-valor:focus-within { border-color: var(--verde-600); box-shadow: 0 0 0 4px color-mix(in oklab, var(--verde-600) 20%, transparent); }
+  .campo-valor .simbolo { font-weight: 600; color: var(--texto-suave); min-width: 2ch; }
+  .campo-valor input {
+    flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--texto);
+    font-size: 2rem; font-weight: 700; letter-spacing: -.02em; padding: 14px 0; font-variant-numeric: tabular-nums;
+  }
+
+  .moedas { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: end; margin-top: 18px; }
+  @media (max-width: 520px) { .moedas { grid-template-columns: minmax(0, 1fr); } .trocar { justify-self: center; transform: rotate(90deg); } }
+  select {
+    width: 100%; min-width: 0; text-overflow: ellipsis; appearance: none; border: 1.5px solid var(--linha); border-radius: 14px; background: var(--superficie);
+    color: var(--texto); font: inherit; font-weight: 600; padding: 13px 40px 13px 14px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--texto-suave) 50%), linear-gradient(135deg, var(--texto-suave) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 52%, calc(100% - 14px) 52%; background-size: 6px 6px; background-repeat: no-repeat;
+  }
+  select:focus-visible { outline: none; border-color: var(--verde-600); box-shadow: 0 0 0 4px color-mix(in oklab, var(--verde-600) 20%, transparent); }
+  .trocar {
+    width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--linha); background: var(--superficie);
+    color: var(--verde-700); cursor: pointer; display: grid; place-items: center; transition: transform .25s, background .15s;
+  }
+  .trocar:hover { background: var(--verde-100); }
+  .trocar:active { transform: rotate(180deg); }
+  .trocar:focus-visible { outline: 3px solid var(--verde-600); outline-offset: 2px; }
+
+  .resultado {
+    margin-top: 22px; border-radius: 16px; padding: 20px; color: #fff;
+    background: linear-gradient(135deg, var(--verde-700), var(--verde-950));
+    position: relative; overflow: hidden;
+  }
+  .resultado::after {
+    content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%; right: -70px; top: -90px;
+    background: radial-gradient(circle, rgba(255,255,255,.18), transparent 70%);
+  }
+  .resultado .de { font-size: .95rem; opacity: .85; }
+  .resultado .para { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; margin: 4px 0 10px; word-break: break-word; font-variant-numeric: tabular-nums; }
+  .resultado .taxas { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; opacity: .9; font-variant-numeric: tabular-nums; }
+
+  .atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    border: 1px solid var(--linha); background: var(--verde-50); color: var(--texto); border-radius: 999px;
+    padding: 7px 12px; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .chip:hover { background: var(--verde-100); border-color: var(--verde-200); }
+  .chip:focus-visible { outline: 3px solid var(--verde-600); outline-offset: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 10px 4px; border-bottom: 1px solid var(--linha); font-size: .92rem; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--texto-suave); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.destaque { font-weight: 700; color: var(--verde-700); }
+
+  .historico { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .historico li {
+    display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--verde-50); font-size: .88rem; font-variant-numeric: tabular-nums;
+  }
+  .historico .seta { color: var(--verde-700); font-weight: 700; }
+  .vazio { font-size: .88rem; color: var(--texto-suave); margin: 0; }
+
+  .aviso { margin-top: 14px; font-size: .8rem; color: var(--texto-suave); line-height: 1.5; }
+  .aviso strong { color: var(--texto); }
+  footer { margin-top: 28px; text-align: center; font-size: .78rem; color: var(--texto-suave); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <div class="marca">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+      </div>
+      <div>
+        <h1>Conversor de Moedas</h1>
+        <p class="subtitulo">Converta qualquer moeda para qualquer outra, em tempo real.</p>
+      </div>
+    </div>
+    <span class="status" id="status" data-estado="carregando" role="status"><span class="ponto"></span><span id="status-texto">Carregando taxas…</span></span>
+  </header>
+
+  <div class="grade">
+    <section class="cartao" aria-labelledby="titulo-conversao">
+      <h2 id="titulo-conversao">Conversão</h2>
+
+      <label class="rotulo" for="valor">Valor</label>
+      <div class="campo-valor">
+        <span class="simbolo" id="simbolo-de" aria-hidden="true">$</span>
+        <input id="valor" inputmode="decimal" autocomplete="off" value="1.000,00" aria-describedby="dica-valor">
+      </div>
+      <span id="dica-valor" class="sr-only">Use vírgula para os centavos, por exemplo 1.250,50</span>
+
+      <div class="moedas">
+        <div>
+          <label class="rotulo" for="de">De</label>
+          <select id="de"></select>
+        </div>
+        <button class="trocar" id="trocar" type="button" aria-label="Inverter moedas" title="Inverter moedas">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+        </button>
+        <div>
+          <label class="rotulo" for="para">Para</label>
+          <select id="para"></select>
+        </div>
+      </div>
+
+      <div class="resultado" aria-live="polite">
+        <div class="de" id="resultado-de">—</div>
+        <div class="para" id="resultado-para">—</div>
+        <div class="taxas"><span id="taxa-direta">—</span><span id="taxa-inversa">—</span></div>
+      </div>
+
+      <div class="atalhos" role="group" aria-label="Pares populares" id="atalhos"></div>
+      <p class="aviso" id="aviso"></p>
+    </section>
+
+    <div style="display:grid; gap:20px; align-content:start;">
+      <section class="cartao" aria-labelledby="titulo-tabela">
+        <h2 id="titulo-tabela">Tabela rápida</h2>
+        <table>
+          <thead><tr><th scope="col" id="th-de">De</th><th scope="col" id="th-para">Para</th></tr></thead>
+          <tbody id="tabela"></tbody>
+        </table>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico">Conversões recentes</h2>
+        <ul class="historico" id="historico"></ul>
+        <p class="vazio" id="historico-vazio">As conversões que você fizer aparecem aqui.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer id="rodape">Taxas de referência para simulação — não use para operações financeiras.</footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // Taxas aproximadas (base USD) usadas apenas se a consulta ao vivo falhar.
+  const TAXAS_OFFLINE = {
+    USD: 1, BRL: 5.35, EUR: 0.86, GBP: 0.76, JPY: 155, CNY: 7.1, ARS: 1450, CLP: 940, COP: 3850, MXN: 18.4,
+    CAD: 1.4, AUD: 1.53, CHF: 0.8, INR: 88.5, KRW: 1430, ZAR: 17.3, TRY: 42, SEK: 9.4, NOK: 10.1, DKK: 6.45,
+    PLN: 3.65, NZD: 1.75, SGD: 1.3, HKD: 7.78, UYU: 40, PYG: 7100, PEN: 3.4, BOB: 6.91, AED: 3.67, SAR: 3.75,
+  };
+  const POPULARES = ["BRL", "USD", "EUR", "GBP", "JPY", "CNY", "ARS", "CAD", "CHF", "AUD"];
+  const ATALHOS = [["USD", "BRL"], ["EUR", "BRL"], ["BRL", "USD"], ["GBP", "EUR"], ["BRL", "ARS"], ["USD", "JPY"]];
+  const API = "https://open.er-api.com/v6/latest/USD";
+
+  const $ = (id) => document.getElementById(id);
+  const el = { valor: $("valor"), de: $("de"), para: $("para"), simbolo: $("simbolo-de") };
+  let taxas = TAXAS_OFFLINE;
+  const historico = [];
+
+  const nomes = (() => {
+    try { return new Intl.DisplayNames(["pt-BR"], { type: "currency" }); } catch { return null; }
+  })();
+  const nomeMoeda = (c) => { try { return nomes?.of(c) ?? c; } catch { return c; } };
+  const capitalizar = (s) => s.charAt(0).toLocaleUpperCase("pt-BR") + s.slice(1);
+
+  /** Bandeira a partir do código ISO da moeda (as 2 primeiras letras são o país, na maioria dos casos). */
+  function bandeira(codigo) {
+    const especiais = { EUR: "EU", XAF: "CM", XOF: "SN", XCD: "AG", XPF: "PF", ANG: "CW" };
+    const pais = especiais[codigo] ?? codigo.slice(0, 2);
+    if (!/^[A-Z]{2}$/.test(pais)) return "";
+    return String.fromCodePoint(...[...pais].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+  }
+
+  function simbolo(codigo) {
+    try {
+      const partes = new Intl.NumberFormat("pt-BR", { style: "currency", currency: codigo, currencyDisplay: "narrowSymbol" }).formatToParts(0);
+      return partes.find((p) => p.type === "currency")?.value ?? codigo;
+    } catch { return codigo; }
+  }
+
+  /** Mais casas decimais para valores pequenos, para não exibir "0,00". */
+  function formatar(valor, codigo) {
+    const abs = Math.abs(valor);
+    const casas = abs === 0 || abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
+    try {
+      return new Intl.NumberFormat("pt-BR", { style: "currency", currency: codigo, minimumFractionDigits: casas, maximumFractionDigits: casas }).format(valor);
+    } catch {
+      return `${valor.toLocaleString("pt-BR", { maximumFractionDigits: casas })} ${codigo}`;
+    }
+  }
+  const formatarTaxa = (v) => v.toLocaleString("pt-BR", { maximumSignificantDigits: 6 });
+
+  /** Aceita "1.234,56" (padrão brasileiro) e também "1234.56". */
+  function lerValor(texto) {
+    let t = texto.replace(/[^\d.,-]/g, "");
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    else if ((t.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(t)) t = t.replace(/\./g, "");
+    const n = Number.parseFloat(t);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  const converter = (valor, de, para) => (valor / taxas[de]) * taxas[para];
+
+  function preencherOpcoes() {
+    const codigos = Object.keys(taxas).sort((a, b) => nomeMoeda(a).localeCompare(nomeMoeda(b), "pt-BR"));
+    const opcao = (c) => `<option value="${c}">${bandeira(c)} ${c} — ${capitalizar(nomeMoeda(c))}</option>`;
+    const populares = POPULARES.filter((c) => c in taxas);
+    const html = `<optgroup label="Populares">${populares.map(opcao).join("")}</optgroup>
+      <optgroup label="Todas as moedas (${codigos.length})">${codigos.map(opcao).join("")}</optgroup>`;
+    // Guarda a escolha atual antes de recriar as opções (o <select> sempre auto-seleciona a primeira).
+    const escolha = { de: el.de.value || "USD", para: el.para.value || "BRL" };
+    el.de.innerHTML = html;
+    el.para.innerHTML = html;
+    el.de.value = escolha.de in taxas ? escolha.de : "USD";
+    el.para.value = escolha.para in taxas ? escolha.para : "BRL";
+  }
+
+  function preencherAtalhos() {
+    $("atalhos").innerHTML = ATALHOS.filter(([a, b]) => a in taxas && b in taxas)
+      .map(([a, b]) => `<button class="chip" type="button" data-de="${a}" data-para="${b}">${bandeira(a)} ${a} → ${bandeira(b)} ${b}</button>`)
+      .join("");
+  }
+
+  function atualizar({ registrar = false } = {}) {
+    const de = el.de.value, para = el.para.value;
+    const valor = lerValor(el.valor.value);
+    el.simbolo.textContent = simbolo(de);
+    $("th-de").textContent = de;
+    $("th-para").textContent = para;
+
+    const tabela = [1, 10, 100, 1000, 10000];
+    $("tabela").innerHTML = tabela.map((v) =>
+      `<tr><td>${formatar(v, de)}</td><td class="destaque">${formatar(converter(v, de, para), para)}</td></tr>`).join("");
+
+    const direta = converter(1, de, para);
+    $("taxa-direta").textContent = `1 ${de} = ${formatarTaxa(direta)} ${para}`;
+    $("taxa-inversa").textContent = `1 ${para} = ${formatarTaxa(1 / direta)} ${de}`;
+
+    if (!Number.isFinite(valor)) {
+      $("resultado-de").textContent = "Digite um valor válido";
+      $("resultado-para").textContent = "—";
+      return;
+    }
+    const convertido = converter(valor, de, para);
+    $("resultado-de").textContent = `${formatar(valor, de)} em ${capitalizar(nomeMoeda(para))}`;
+    $("resultado-para").textContent = formatar(convertido, para);
+
+    if (registrar) {
+      const item = `${formatar(valor, de)}|${formatar(convertido, para)}`;
+      if (historico[0] !== item) historico.unshift(item);
+      historico.length = Math.min(historico.length, 5);
+      $("historico").innerHTML = historico.map((h) => {
+        const [a, b] = h.split("|");
+        return `<li><span>${a}</span><span><span class="seta" aria-hidden="true">→</span> ${b}</span></li>`;
+      }).join("");
+      $("historico-vazio").hidden = historico.length > 0;
+    }
+  }
+
+  // Registra no histórico só quando a pessoa para de digitar.
+  let espera;
+  const agendarRegistro = () => { clearTimeout(espera); espera = setTimeout(() => atualizar({ registrar: true }), 900); };
+
+  el.valor.addEventListener("input", () => { atualizar(); agendarRegistro(); });
+  el.valor.addEventListener("blur", () => {
+    const v = lerValor(el.valor.value);
+    if (Number.isFinite(v)) el.valor.value = v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  });
+  for (const sel of [el.de, el.para]) sel.addEventListener("change", () => atualizar({ registrar: true }));
+  $("trocar").addEventListener("click", () => {
+    [el.de.value, el.para.value] = [el.para.value, el.de.value];
+    atualizar({ registrar: true });
+  });
+  $("atalhos").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-de]");
+    if (!b) return;
+    el.de.value = b.dataset.de;
+    el.para.value = b.dataset.para;
+    atualizar({ registrar: true });
+  });
+
+  function definirStatus(estado, texto, aviso) {
+    $("status").dataset.estado = estado;
+    $("status-texto").textContent = texto;
+    $("aviso").innerHTML = aviso;
+  }
+
+  async function carregarTaxas() {
+    try {
+      const controle = new AbortController();
+      const limite = setTimeout(() => controle.abort(), 8000);
+      const r = await fetch(API, { signal: controle.signal });
+      clearTimeout(limite);
+      const dados = await r.json();
+      if (dados.result !== "success" || !dados.rates) throw new Error("resposta inválida");
+      taxas = dados.rates;
+      const quando = new Date(dados.time_last_update_unix * 1000).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+      definirStatus("ao-vivo", `Taxas ao vivo · ${quando}`,
+        `${Object.keys(taxas).length} moedas disponíveis. Fonte: <strong>ExchangeRate-API</strong> (open.er-api.com), atualizada diariamente.`);
+    } catch {
+      taxas = TAXAS_OFFLINE;
+      definirStatus("offline", "Modo offline",
+        `<strong>Sem conexão com o serviço de cotações.</strong> Exibindo ${Object.keys(taxas).length} moedas com taxas de referência aproximadas — apenas para simulação.`);
+    }
+    preencherOpcoes();
+    preencherAtalhos();
+    atualizar();
+  }
+
+  preencherOpcoes();
+  preencherAtalhos();
+  atualizar();
+  carregarTaxas();
+})();
+</script>
+</body>
+</html>
